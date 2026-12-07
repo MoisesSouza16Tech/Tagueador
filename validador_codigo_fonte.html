@@ -1,0 +1,3123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="img/logo_ura_tools.png" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Validador Código Fonte x Miro - Ura Tools</title>
+
+  <!-- Bibliotecas para Leitura de PDF (PDF.js) e Exportação (SheetJS + jsPDF AutoTable) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --azul: #0046A6;
+      --azul-esc: #003580;
+      --verde: #00A859;
+      --verde-esc: #008E4A;
+      --vermelho: #d32f2f;
+      --vermelho-bg: #ffebee;
+      --vermelho-borda: #ef5350;
+      --amarelo-txt: #8d5800;
+      --amarelo-bg: #fff8db;
+      --amarelo-cell: #f59e0b;
+      --texto: #333333;
+      --muted: #666666;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: linear-gradient(135deg, #f0f4f8 0%, #e6ecf2 100%);
+      min-height: 100vh;
+      color: var(--texto);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.3s, color 0.3s;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===================== HEADER ===================== */
+    .main-header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 70, 166, 0.1);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 20px rgba(0, 70, 166, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .Ura-logo {
+      height: 46px;
+      width: auto;
+    }
+
+    .header-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0046A6;
+    }
+
+    .brand-accent {
+      color: #0016a8;
+      font-weight: 600;
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(0, 70, 166, 0.05);
+      border-radius: 12px;
+      padding: 4px;
+      border: 1px solid rgba(0, 70, 166, 0.1);
+    }
+
+    .nav-button {
+      padding: 9px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: transparent;
+      color: #0046A6;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .nav-button:hover {
+      background: rgba(0, 70, 166, 0.1);
+    }
+
+    .nav-button.active {
+      background: linear-gradient(135deg, #0046A6 0%, #003580 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 70, 166, 0.2);
+    }
+
+    #themeToggle {
+      color: #666;
+    }
+
+    /* ===================== CONTAINER ===================== */
+    .conteudo_pagina {
+      width: 100%;
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 70, 166, 0.1);
+      border-radius: 16px;
+      padding: clamp(20px, 2.5vw, 32px);
+      width: 100%;
+      box-shadow: 0 8px 32px rgba(0, 70, 166, 0.08);
+      margin-top: 25px;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: clamp(1.1rem, 2vw, 1.3rem);
+      font-weight: 600;
+      color: #0046A6;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(0, 70, 166, 0.1);
+    }
+
+    .section-title-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title-left::before {
+      content: "🔍";
+      font-size: clamp(1.2rem, 2vw, 1.5rem);
+    }
+
+    .section-title.resultado-header .section-title-left::before {
+      content: "📊";
+    }
+
+    .edit-hint-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #006B3F;
+      background: rgba(0, 168, 89, 0.1);
+      border: 1px solid rgba(0, 168, 89, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ===================== CAIXINHAS DO DASHBOARD GERAL (KPIs) ===================== */
+    .dashboard-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1200px) {
+      .dashboard-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .dashboard-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-card {
+      --kpi-accent: #0046A6;
+      --kpi-bg: rgba(244, 248, 254, 0.95);
+      background: var(--kpi-bg);
+      border: 1px solid rgba(0, 70, 166, 0.14);
+      border-left: 5px solid var(--kpi-accent);
+      border-radius: 12px;
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 70, 166, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .kpi-card--clickable {
+      cursor: pointer;
+    }
+
+    .kpi-card--clickable:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 70, 166, 0.11);
+    }
+
+    .kpi-card--azul {
+      --kpi-accent: #0046A6;
+      --kpi-bg: rgba(244, 248, 254, 0.96);
+    }
+
+    .kpi-card--verde {
+      --kpi-accent: #00A859;
+      --kpi-bg: rgba(241, 251, 246, 0.96);
+    }
+
+    .kpi-card--vermelho {
+      --kpi-accent: #d32f2f;
+      --kpi-bg: rgba(255, 244, 244, 0.96);
+    }
+
+    .kpi-card--amarelo {
+      --kpi-accent: #d97706;
+      --kpi-bg: rgba(255, 250, 238, 0.96);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--kpi-accent);
+    }
+
+    .kpi-progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(0, 70, 166, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .kpi-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--kpi-accent);
+      transition: width 0.25s ease;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    /* ===================== PAINEL RETRÁTIL ===================== */
+    .validators-dropdown {
+      background: rgba(0, 70, 166, 0.03);
+      border: 1px solid rgba(0, 70, 166, 0.15);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: all 0.25s;
+    }
+
+    .validators-summary {
+      list-style: none;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #0046A6;
+      user-select: none;
+    }
+
+    .validators-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .validators-summary:hover {
+      background: rgba(0, 70, 166, 0.05);
+    }
+
+    .validators-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .validators-summary-left::before {
+      content: "▶";
+      font-size: 0.72rem;
+      transition: transform 0.2s ease;
+      color: #0046A6;
+    }
+
+    details.validators-dropdown[open] > .validators-summary .validators-summary-left::before {
+      transform: rotate(90deg);
+    }
+
+    .validators-badge {
+      background: rgba(0, 168, 89, 0.14);
+      color: #00743B;
+      border: 1px solid rgba(0, 168, 89, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .validators-body {
+      padding: 14px 16px 16px;
+      border-top: 1px solid rgba(0, 70, 166, 0.1);
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 10px 16px;
+    }
+
+    .val-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.81rem;
+      color: var(--texto);
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+
+    .val-check-item:hover {
+      background: rgba(0, 70, 166, 0.05);
+    }
+
+    .val-check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: #00A859;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .val-check-item small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .validators-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(0, 70, 166, 0.12);
+    }
+
+    .btn-mini-link {
+      background: transparent;
+      border: 1px solid rgba(0, 70, 166, 0.25);
+      color: #0046A6;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-width: auto;
+      flex: 0 1 auto;
+      box-shadow: none;
+    }
+
+    .btn-mini-link:hover {
+      background: rgba(0, 70, 166, 0.08);
+      transform: none;
+    }
+
+    /* ===================== GRID DE ENTRADAS: XML + MIRO/PDF + SOBRESCRITA ===================== */
+    .dual-upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 22px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1050px) {
+      .dual-upload-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .source-card {
+      background: rgba(0, 70, 166, 0.025);
+      border: 1px solid rgba(0, 70, 166, 0.14);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .source-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .source-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0046A6;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .source-status-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 70, 166, 0.08);
+      color: #0046A6;
+      border: 1px solid rgba(0, 70, 166, 0.2);
+    }
+
+    .source-status-pill.loaded {
+      background: rgba(0, 168, 89, 0.14);
+      color: #00743B;
+      border-color: rgba(0, 168, 89, 0.35);
+    }
+
+    .dropzone {
+      border: 2px dashed rgba(0, 70, 166, 0.32);
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: #00A859;
+      background: rgba(0, 168, 89, 0.06);
+    }
+
+    .dropzone.compact {
+      padding: 11px 14px;
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .dropzone-icon {
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .dropzone.compact .dropzone-icon {
+      font-size: 1.3rem;
+    }
+
+    .dropzone-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #0046A6;
+    }
+
+    .dropzone-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .xml-summary-box {
+      background: #ffffff;
+      border: 1px solid rgba(0, 70, 166, 0.16);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .xml-summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px dashed rgba(0, 70, 166, 0.1);
+      padding-bottom: 4px;
+    }
+
+    .xml-summary-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .xml-summary-row span:first-child {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .xml-summary-row strong {
+      color: #0046A6;
+      font-family: 'Courier New', Courier, monospace;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 185px;
+      padding: 13px;
+      border: 1px solid rgba(0, 70, 166, 0.2);
+      border-radius: 10px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      line-height: 1.48;
+      resize: vertical;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--texto);
+      transition: all 0.3s;
+    }
+
+    textarea:focus {
+      border-color: #00A859;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 168, 89, 0.1);
+    }
+
+    .info-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(0, 168, 89, 0.08);
+      border: 1px solid rgba(0, 168, 89, 0.2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #006B3F;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .info-banner::before {
+      content: "ℹ️";
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    /* Grade de Sobrescrita Global */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      padding: 14px 16px 16px;
+      border-top: 1px solid rgba(0, 70, 166, 0.1);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .input-group label {
+      font-weight: 600;
+      color: #0046A6;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    input[type="text"] {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12.5px;
+      padding: 7px 10px;
+      border: 1px solid rgba(0, 70, 166, 0.2);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--texto);
+      transition: all 0.3s;
+      width: 100%;
+    }
+
+    input[type="text"]:focus {
+      border-color: #00A859;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 168, 89, 0.1);
+    }
+
+    /* ===================== BOTÕES ===================== */
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 11px 22px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      flex: 1;
+      min-width: 150px;
+      font-family: inherit;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0046A6 0%, #003580 100%);
+      color: #ffffff;
+    }
+
+    .btn-clear {
+      background: rgba(255, 255, 255, 0.9);
+      color: #b3261e;
+      border: 1px solid rgba(179, 38, 30, 0.3);
+      box-shadow: none;
+    }
+
+    .btn-clear:hover {
+      background: rgba(179, 38, 30, 0.08);
+      border-color: rgba(179, 38, 30, 0.5);
+    }
+
+    .btn-acao-tabela {
+      padding: 8px 14px;
+      font-size: 12px;
+      min-width: auto;
+      flex: 0 1 auto;
+      color: #ffffff;
+    }
+
+    .btn-copy-action   { background: linear-gradient(135deg, #00A859 0%, #008E4A 100%); }
+    .btn-excel         { background: linear-gradient(135deg, #107c41 0%, #185c37 100%); }
+    .btn-pdf-dashboard { background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%); }
+
+    /* Alternador de Visualização */
+    .view-toggle-group {
+      display: inline-flex;
+      background: rgba(0, 70, 166, 0.07);
+      border: 1px solid rgba(0, 70, 166, 0.2);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .btn-view-mode {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #0046A6;
+      cursor: pointer;
+      min-width: auto;
+      flex: 0 1 auto;
+      box-shadow: none;
+      transition: all 0.2s;
+    }
+
+    .btn-view-mode:hover {
+      background: rgba(0, 70, 166, 0.1);
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-view-mode.active {
+      background: linear-gradient(135deg, #0046A6 0%, #003580 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 70, 166, 0.25);
+    }
+
+    /* ===================== STICKY TOOLBAR E FILTROS ===================== */
+    .sticky-bar-wrapper {
+      position: sticky;
+      top: 65px;
+      z-index: 900;
+      background: rgba(240, 244, 248, 0.96);
+      backdrop-filter: blur(8px);
+      padding: 8px 0;
+      margin-bottom: 12px;
+      border-radius: 8px;
+    }
+
+    .tabela-acoes {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 70, 166, 0.15);
+      box-shadow: 0 4px 16px rgba(0, 70, 166, 0.06);
+    }
+
+    .filtro-container {
+      flex: 1;
+      min-width: 190px;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .filtro-container::before {
+      content: "🔍";
+      position: absolute;
+      left: 11px;
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .filtro-input {
+      width: 100%;
+      padding: 8px 12px 8px 32px !important;
+      border: 1px solid rgba(0, 70, 166, 0.25) !important;
+      border-radius: 7px;
+      font-family: inherit !important;
+      font-size: 13px;
+      background: #ffffff !important;
+      color: var(--texto) !important;
+    }
+
+    .status-filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 70, 166, 0.2);
+      background: rgba(0, 70, 166, 0.05);
+      color: #0046A6;
+      cursor: pointer;
+      min-width: auto;
+      flex: 0 1 auto;
+      box-shadow: none;
+      transition: all 0.2s;
+    }
+
+    .status-pill:hover {
+      background: rgba(0, 70, 166, 0.12);
+      transform: none;
+    }
+
+    .status-pill.active {
+      background: #0046A6;
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .status-pill--err {
+      color: #b71c1c;
+      border-color: rgba(211, 47, 47, 0.3);
+      background: rgba(211, 47, 47, 0.08);
+    }
+    .status-pill--err.active {
+      background: #d32f2f;
+      color: #fff;
+    }
+
+    .status-pill--warn {
+      color: #8d5800;
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .status-pill--warn.active {
+      background: #d97706;
+      color: #fff;
+    }
+
+    .status-pill--ok {
+      color: #00743B;
+      border-color: rgba(0, 168, 89, 0.35);
+      background: rgba(0, 168, 89, 0.08);
+    }
+    .status-pill--ok.active {
+      background: #00A859;
+      color: #fff;
+    }
+
+    .contador-badge {
+      font-weight: 700;
+      color: #00A859;
+      background: rgba(0, 168, 89, 0.1);
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 168, 89, 0.25);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* ===================== TABELA COMPARATIVA MIRO x XML ===================== */
+    .tabela-planilha-container {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 74vh;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid rgba(0, 70, 166, 0.18);
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+
+    .tabela-planilha {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 1750px;
+    }
+
+    .tabela-planilha thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: linear-gradient(135deg, #0046A6 0%, #003580 100%);
+      padding: 11px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: #ffffff;
+      font-size: 12px;
+      white-space: nowrap;
+      border-bottom: 2px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .tabela-planilha th.th-sticky-left {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+      background: linear-gradient(135deg, #003580 0%, #00265c 100%);
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .tabela-planilha td.td-sticky-left {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background: #f4f7fb;
+      border-right: 2px solid rgba(0, 70, 166, 0.14);
+      font-family: inherit;
+    }
+
+    .tabela-planilha td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(0, 70, 166, 0.08);
+      border-right: 1px solid rgba(0, 70, 166, 0.04);
+      font-size: 12px;
+      color: #333333;
+      font-family: 'Courier New', Courier, monospace;
+      vertical-align: middle;
+    }
+
+    .tabela-planilha tbody tr:nth-child(even) {
+      background: rgba(0, 70, 166, 0.015);
+    }
+
+    .tabela-planilha tbody tr:hover {
+      background-color: rgba(0, 70, 166, 0.05);
+    }
+
+    tr.tr-error { background-color: #fff1f0 !important; }
+    tr.tr-warning { background-color: #fffbeb !important; }
+    tr.tr-ok { background-color: rgba(0, 168, 89, 0.02); }
+
+    td.cell-error {
+      background-color: #ef4444 !important;
+      color: #ffffff !important;
+    }
+
+    td.cell-warning {
+      background-color: #f59e0b !important;
+      color: #ffffff !important;
+    }
+
+    td.cell-ok-bracket {
+      background-color: rgba(0, 168, 89, 0.08);
+    }
+
+    .diff-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 110px;
+    }
+
+    .diff-line {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      line-height: 1.3;
+    }
+
+    .diff-tag {
+      font-family: sans-serif;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .diff-tag--miro {
+      background: rgba(0, 70, 166, 0.14);
+      color: #0046A6;
+    }
+
+    .diff-tag--xml {
+      background: rgba(0, 168, 89, 0.16);
+      color: #006B3F;
+    }
+
+    td.cell-error .diff-tag,
+    td.cell-warning .diff-tag {
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-chip--ok {
+      background: rgba(0, 168, 89, 0.14);
+      color: #00743B;
+      border: 1px solid rgba(0, 168, 89, 0.3);
+    }
+
+    .status-chip--err {
+      background: rgba(239, 68, 68, 0.14);
+      color: #b71c1c;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .status-chip--warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #8d5800;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .xml-loc-badge {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+    }
+
+    .xml-loc-badge strong {
+      color: #0046A6;
+    }
+
+    .xml-loc-badge small {
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+
+    .badge-rule-hint {
+      display: inline-block;
+      margin-top: 2px;
+      font-family: sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.24);
+      color: #fff;
+      width: fit-content;
+    }
+
+    .badge-rule-ok {
+      display: inline-block;
+      margin-top: 2px;
+      font-family: sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(0, 168, 89, 0.16);
+      color: #00743B;
+      width: fit-content;
+    }
+
+    /* ===================== VISUALIZAÇÃO EM CAIXINHAS LADO A LADO ===================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+      gap: 18px;
+      width: 100%;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid rgba(0, 70, 166, 0.16);
+      border-left: 5px solid #00A859;
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 15px rgba(0, 70, 166, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card.card-error {
+      border-left-color: #d32f2f;
+      background: #fff8f8;
+    }
+
+    .card.card-warning {
+      border-left-color: #f59e0b;
+      background: #fffdf5;
+    }
+
+    .card-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(0, 70, 166, 0.1);
+    }
+
+    .card-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #0046A6 0%, #003580 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .card-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.8px;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    .card-compare-table th {
+      text-align: left;
+      font-family: sans-serif;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 4px 6px;
+      border-bottom: 1px solid rgba(0, 70, 166, 0.14);
+    }
+
+    .card-compare-table td {
+      padding: 5px 6px;
+      border-bottom: 1px dashed rgba(0, 70, 166, 0.1);
+      word-break: break-word;
+    }
+
+    .card-compare-table tr.row-err {
+      background: rgba(239, 68, 68, 0.15);
+      color: #b71c1c;
+      font-weight: 700;
+    }
+
+    .card-compare-table tr.row-warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #8d5800;
+      font-weight: 700;
+    }
+
+    /* ===================== TABELA DE EXATIDÃO POR FRAME ===================== */
+    .resumo-eventos-body {
+      padding: 12px 16px 14px;
+      border-top: 1px solid rgba(0, 70, 166, 0.1);
+    }
+
+    .frames-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .frames-quality-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 70, 166, 0.14);
+    }
+
+    .frames-quality-table thead th {
+      background: rgba(0, 70, 166, 0.08);
+      color: #0046A6;
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(0, 70, 166, 0.15);
+      white-space: nowrap;
+      font-size: 0.77rem;
+    }
+
+    .frames-quality-table tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(0, 70, 166, 0.08);
+      vertical-align: middle;
+    }
+
+    .frame-name-cell {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 700;
+      color: #0046A6;
+    }
+
+    .acc-cell-inner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 145px;
+    }
+
+    .acc-bar-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(0, 70, 166, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .acc-bar-fill { height: 100%; border-radius: 999px; }
+    .acc-bar-fill.acc-good { background: #00A859; }
+    .acc-bar-fill.acc-mid  { background: #f59e0b; }
+    .acc-bar-fill.acc-bad  { background: #ef4444; }
+
+    .acc-pct-badge {
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .acc-pct-badge.acc-good { background: rgba(0, 168, 89, 0.14); color: #00743B; }
+    .acc-pct-badge.acc-mid  { background: rgba(245, 158, 11, 0.16); color: #8d5800; }
+    .acc-pct-badge.acc-bad  { background: rgba(239, 68, 68, 0.14); color: #b71c1c; }
+
+    .alerta-topo {
+      margin-bottom: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border: 1px solid transparent;
+    }
+
+    .alerta-topo--danger {
+      background: var(--vermelho-bg);
+      border-color: var(--vermelho-borda);
+      color: #b71c1c;
+      font-weight: 600;
+    }
+
+    .alerta-topo--warning {
+      background: #fff8e1;
+      border-color: #ffe082;
+      color: #8d5800;
+      font-weight: 600;
+    }
+
+    .linha-oculta { display: none !important; }
+    .hidden { display: none !important; }
+
+    /* ===================== MODO ESCURO ===================== */
+    body.dark-mode {
+      background: linear-gradient(135deg, #121619 0%, #1a2229 100%);
+      color: #e0e0e0;
+    }
+
+    body.dark-mode .main-header {
+      background: rgba(22, 28, 36, 0.95);
+      border-bottom-color: rgba(255, 255, 255, 0.05);
+    }
+
+    body.dark-mode .header-title,
+    body.dark-mode .section-title,
+    body.dark-mode .source-card-title,
+    body.dark-mode .dropzone-title,
+    body.dark-mode .input-group label,
+    body.dark-mode .validators-summary,
+    body.dark-mode .validators-summary-left::before,
+    body.dark-mode .xml-loc-badge strong,
+    body.dark-mode .xml-summary-row strong,
+    body.dark-mode .frame-name-cell {
+      color: #66a3ff;
+    }
+
+    body.dark-mode .brand-accent { color: #8cbfff; }
+    body.dark-mode .nav-menu { background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.05); }
+    body.dark-mode .nav-button:not(.active) { color: #a0a0a0; }
+    body.dark-mode #themeToggle { color: #e0e0e0; }
+
+    body.dark-mode .container {
+      background: rgba(30, 38, 46, 0.95);
+      border-color: rgba(255, 255, 255, 0.05);
+    }
+
+    body.dark-mode .source-card,
+    body.dark-mode .validators-dropdown {
+      background: rgba(255, 255, 255, 0.02);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    body.dark-mode .dropzone,
+    body.dark-mode .xml-summary-box,
+    body.dark-mode textarea,
+    body.dark-mode input[type="text"],
+    body.dark-mode .frames-quality-table {
+      background: rgba(22, 28, 36, 0.92);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #e0e0e0;
+    }
+
+    body.dark-mode .kpi-card { border-color: rgba(255, 255, 255, 0.08); }
+    body.dark-mode .kpi-card--azul { --kpi-accent: #66a3ff; --kpi-bg: rgba(24, 34, 48, 0.92); }
+    body.dark-mode .kpi-card--verde { --kpi-accent: #4ade80; --kpi-bg: rgba(20, 42, 32, 0.92); }
+    body.dark-mode .kpi-card--vermelho { --kpi-accent: #f87171; --kpi-bg: rgba(48, 22, 26, 0.92); }
+    body.dark-mode .kpi-card--amarelo { --kpi-accent: #fbbf24; --kpi-bg: rgba(48, 38, 20, 0.92); }
+    body.dark-mode .kpi-label, body.dark-mode .kpi-sub, body.dark-mode .dropzone-sub { color: #a8b3bf; }
+
+    body.dark-mode .val-check-item { color: #d1d5db; }
+    body.dark-mode .btn-clear { background: rgba(255, 255, 255, 0.05); color: #ff8f8a; }
+    body.dark-mode .sticky-bar-wrapper { background: rgba(18, 22, 25, 0.96); }
+    body.dark-mode .tabela-acoes { background: rgba(30, 38, 46, 0.95); border-color: rgba(255, 255, 255, 0.07); }
+    body.dark-mode .filtro-input { background: rgba(22, 28, 36, 0.95) !important; color: #e0e0e0 !important; }
+    body.dark-mode .tabela-planilha-container { background: rgba(30, 38, 46, 0.98); border-color: rgba(255, 255, 255, 0.08); }
+    body.dark-mode .tabela-planilha thead th { background: #0f2d50; }
+    body.dark-mode .tabela-planilha td.td-sticky-left { background: #182028; }
+    body.dark-mode .tabela-planilha td { color: #cfd8dc; border-bottom-color: rgba(255, 255, 255, 0.06); }
+    body.dark-mode tr.tr-error { background-color: rgba(211, 47, 47, 0.22) !important; }
+    body.dark-mode tr.tr-warning { background-color: rgba(245, 158, 11, 0.16) !important; }
+    body.dark-mode .card { background: rgba(24, 32, 40, 0.98); border-color: rgba(255, 255, 255, 0.08); }
+    body.dark-mode .card.card-error { background: rgba(55, 24, 28, 0.9); }
+    body.dark-mode .card.card-warning { background: rgba(55, 42, 22, 0.9); }
+
+    @media (max-width: 768px) {
+      .conteudo_pagina { padding: 0 12px; }
+      .main-header { flex-direction: column; gap: 12px; }
+      .button-group, .tabela-acoes { flex-direction: column; }
+      button, .btn-acao-tabela { width: 100%; }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ===================== HEADER ===================== -->
+  <header class="main-header">
+    <div class="logo-container">
+      <img src="img/logo_ura_tools.png" alt="Ura Tools" class="Ura-logo" title="Ura Tools">
+      <div class="header-title">Validador Código Fonte x Miro - <span class="brand-accent">Ura Tools</span></div>
+    </div>
+
+    <nav class="nav-menu">
+      <a href="index.html" class="nav-button"><span>🏠</span> Home</a>
+      <a href="links_uteis.html" class="nav-button"><span>🔗</span> Link's Úteis</a>
+      <button id="themeToggle" class="nav-button" type="button">
+        <span id="themeIcon">🌙</span> <span id="themeText">Escuro</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ===================== ENTRADA DE DADOS ===================== -->
+  <div class="conteudo_pagina">
+    <div class="container">
+      <div class="section-title">
+        <span class="section-title-left">1. Carregar Código Fonte (.XML) e Documentação Miro (Texto ou .PDF)</span>
+      </div>
+
+      <!-- Painel Expansível: Configurar Regras de Validação -->
+      <details class="validators-dropdown" id="validatorsDropdown">
+        <summary class="validators-summary">
+          <span class="validators-summary-left">
+            <span>⚙️ Regras de Comparação (Miro x Código Fonte XML)</span>
+            <span style="font-weight:400; font-size:0.8rem; color:var(--muted)">(clique para configurar regras ativas)</span>
+          </span>
+          <span class="validators-badge" id="activeValidatorsBadge">9 de 9 ativos</span>
+        </summary>
+
+        <div class="validators-body">
+          <label class="val-check-item">
+            <input type="checkbox" class="val-checkbox" id="chkRuleIndicador" checked>
+            <div>
+              <strong>Obrigar <code>{global:tipoDesconexao}</code> em Indicador (Crítico 🔴)</strong>
+              <small>Valida que o parâmetro <code>Status_Chamada</code> (índice 7) no XML seja exatamente <code>{global:tipoDesconexao}</code>.</small>
+            </div>
+          </label>
+
+          <label class="val-check-item">
+            <input type="checkbox" class="val-checkbox" id="chkRuleUltimoPonto" checked>
+            <div>
+              <strong>Obrigar <code>{global:ultimoPonto}</code> em Ultimo_Ponto (Crítico 🔴)</strong>
+              <small>Valida que o parâmetro <code>Ultimo_Ponto</code> (índice 10) no XML seja exatamente <code>{global:ultimoPonto}</code>.</small>
+            </div>
+          </label>
+
+          <label class="val-check-item">
+            <input type="checkbox" class="val-checkbox" id="chkRuleBrackets" checked>
+            <div>
+              <strong>Flexibilizar campos com <code>[...]</code> no Miro (Ativo ✅)</strong>
+              <small>Quando o Miro tiver <code>[...]</code> (ex.: <code>[status_Code]</code>, <code>[Input_Cliente]</code>), exige apenas que o campo no XML esteja preenchido, sem cobrar igualdade literal.</small>
+            </div>
+          </label>
+
+          <label class="val-check-item">
+            <input type="checkbox" class="val-checkbox" id="chkRuleProdutoGlobal" checked>
+            <div>
+              <strong>Aceitar <code>{global:produto}</code> em Produto (Ativo ✅)</strong>
+              <small>Aceita <code>{global:produto}</code> no XML mesmo quando o Miro informa o nome literal do produto (ou usa o campo de sobrescrita global).</small>
+            </div>
+          </label>
+
+          <label class="val-check-item">
+            <input type="checkbox" class="val-checkbox" id="chkRuleMissingInXml" checked>
+            <div>
+              <strong>Alertar Pontos do Miro Ausentes no XML (Crítico 🔴)</strong>
+              <small>Identifica pontos documentados no Miro/PDF que não foram encontrados no script <code>.xml</code>.</small>
+            </div>
+          </label>
+
+          <label class="val-check-item">
+            <input type="checkbox" class="val-checkbox" id="chkRuleExtraInXml" checked>
+            <div>
+              <strong>Alertar Pontos Extras no XML (Alerta 🟡)</strong>
+              <small>Identifica pontos presentes no <code>.xml</code> que não constam na documentação colada/enviada.</small>
+            </div>
+          </label>
+
+          <label class="val-check-item">
+            <input type="checkbox" class="val-checkbox" id="chkRuleLiteralMatch" checked>
+            <div>
+              <strong>Comparar Valores Literais Exatos (Crítico 🔴)</strong>
+              <small>Compara <code>event_name</code>, <code>Validacao</code>, <code>Fluxo</code>, <code>Range</code>, <code>Ponto</code>, <code>Input</code>, <code>Tentativa</code> e <code>Ponto_Origem</code> quando não possuem <code>[...]</code>.</small>
+            </div>
+          </label>
+
+          <label class="val-check-item">
+            <input type="checkbox" class="val-checkbox" id="chkRuleCaptionPonto" checked>
+            <div>
+              <strong>Coerência Caption XML vs Ponto (Alerta 🟡)</strong>
+              <small>Alerta se o <code><Caption></code> do XML mencionar um número de ponto diferente do parâmetro <code>Ponto</code> (ex.: <code>SP 11070</code> com ponto <code>11170</code>).</small>
+            </div>
+          </label>
+
+          <label class="val-check-item">
+            <input type="checkbox" class="val-checkbox" id="chkRuleSnippetVars" checked>
+            <div>
+              <strong>Resolver Variáveis Dinâmicas de Snippet (Ativo ✅)</strong>
+              <small>Reconhece atribuições <code>ASSIGN ponto_saudacao = 10501</code> em Snippets quando o <code>RUNSUB</code> usa <code>{ponto_saudacao}</code>.</small>
+            </div>
+          </label>
+
+          <div class="validators-actions">
+            <button type="button" class="btn-mini-link" id="btnMarcarTodosVal">Marcar Todos</button>
+            <button type="button" class="btn-mini-link" id="btnDesmarcarTodosVal">Desmarcar Todos</button>
+          </div>
+        </div>
+      </details>
+
+      <!-- Grid Duplo: Lado Esquerdo XML | Lado Direito Documentação Miro / PDF -->
+      <div class="dual-upload-grid">
+        <!-- COLUNA 1: CÓDIGO FONTE XML -->
+        <div class="source-card">
+          <div class="source-card-header">
+            <span class="source-card-title">💻 Código Fonte (Script .XML)</span>
+            <span class="source-status-pill" id="xmlStatusPill">Aguardando .XML</span>
+          </div>
+
+          <div class="dropzone" id="xmlDropzone" tabindex="0" role="button" aria-label="Carregar arquivo XML do código fonte">
+            <input type="file" id="xmlFileInput" accept=".xml,text/xml" class="hidden">
+            <div class="dropzone-icon">📂</div>
+            <div class="dropzone-title">Clique ou arraste o arquivo .XML aqui</div>
+            <div class="dropzone-sub">Suporta scripts Studio / CXone (ex.: Entrada_Inicio_Consorcio_DEV.XML)</div>
+          </div>
+
+          <div id="xmlSummaryBox" class="xml-summary-box hidden">
+            <div class="xml-summary-row">
+              <span>Arquivo / Script:</span>
+              <strong id="xmlMetaName">—</strong>
+            </div>
+            <div class="xml-summary-row">
+              <span>Caminho (ImplPath):</span>
+              <strong id="xmlMetaPath">—</strong>
+            </div>
+            <div class="xml-summary-row">
+              <span>Total de Actions XML:</span>
+              <strong id="xmlMetaActions">0</strong>
+            </div>
+            <div class="xml-summary-row">
+              <span>Tagueamentos (marcaPonto / Mark_Script):</span>
+              <strong id="xmlMetaTags">0</strong>
+            </div>
+            <div class="xml-summary-row">
+              <span>Variáveis de Snippet:</span>
+              <strong id="xmlMetaSnippetVars">Nenhuma</strong>
+            </div>
+          </div>
+
+          <div class="info-banner">
+            <div>
+              <strong>Mapeamento Automático do XML:</strong>
+              <br>• Lê ações <code>RUNSUB</code> que chamam <code>{global:marcaPonto}</code>, <code>Mark_Script</code> ou <code>{global:pathTagueamento}</code>.
+              <br>• Extrai <code>Parameters[4..14]</code> e ignora blocos auxiliares vazios (<code>SP VAZIO</code>) ou de desligamento (<code>Onrelease</code> / <code>{global:statusOnRelease}</code>).
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA 2: DOCUMENTAÇÃO MIRO (COLAR TEXTO OU SUBIR PDF) -->
+        <div class="source-card">
+          <div class="source-card-header">
+            <span class="source-card-title">📐 Documentação Miro (Colar Pontos ou Subir .PDF)</span>
+            <span class="source-status-pill" id="miroStatusPill">0 ponto(s) lido(s)</span>
+          </div>
+
+          <div class="dropzone compact" id="pdfDropzone" tabindex="0" role="button" aria-label="Carregar arquivo PDF do Miro">
+            <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" class="hidden">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="dropzone-icon">📄</span>
+              <div>
+                <div class="dropzone-title" id="pdfDropTitle">Subir PDF do Frame / Menu (opcional)</div>
+                <div class="dropzone-sub" id="pdfDropSub">Clique ou arraste o .PDF exportado do Miro para extrair os pontos automaticamente</div>
+              </div>
+            </div>
+            <span class="btn-mini-link" style="pointer-events:none;">Selecionar PDF</span>
+          </div>
+
+          <textarea id="inputText"
+            placeholder="Cole aqui os pontos copiados do frame/menu do Miro (ou suba o PDF acima).
+Textos soltos/lixo fora da estrutura (event_name ... Timestamp) são descartados automaticamente!
+
+Exemplo:
+event_name: chamada_api
+Validacao: [status_Code]
+Fluxo: Entrada_Inicio_Consorcio
+Indicador: [Status_Chamada]
+Range: 10000
+Ponto: 10059
+Ultimo_Ponto: [Ultimo_Ponto]
+Input:
+Tentativa:
+Ponto Origem: list_aws_ticket_open_consorcio
+Produto: Consorcio
+Timestamp: [Time_Stamp]"></textarea>
+        </div>
+      </div>
+
+      <!-- Painel Expansível: Sobrescrita Global (para quando o dev usou sobrescrita ao transpor) -->
+      <details class="validators-dropdown" id="overridesDropdown">
+        <summary class="validators-summary">
+          <span class="validators-summary-left">
+            <span>✏️ Sobrescrever Valores Globais (Caso tenha usado sobrescrita ao transpor para o código)</span>
+            <span style="font-weight:400; font-size:0.8rem; color:var(--muted)">(opcional — ex.: Fluxo ou Produto global)</span>
+          </span>
+          <span class="validators-badge" id="overridesBadge">Nenhuma sobrescrita</span>
+        </summary>
+
+        <div class="inputs-grid">
+          <div class="input-group">
+            <label for="ov_event_name">event_name:</label>
+            <input type="text" id="ov_event_name" placeholder="Opcional">
+          </div>
+          <div class="input-group">
+            <label for="ov_validacao">Validacao:</label>
+            <input type="text" id="ov_validacao" placeholder="Opcional">
+          </div>
+          <div class="input-group">
+            <label for="ov_fluxo">Fluxo:</label>
+            <input type="text" id="ov_fluxo" placeholder="Ex: Inicio_Ura_Saude_Unificado">
+          </div>
+          <div class="input-group">
+            <label for="ov_indicador">Indicador:</label>
+            <input type="text" id="ov_indicador" placeholder="Padrão: {global:tipoDesconexao}">
+          </div>
+          <div class="input-group">
+            <label for="ov_range">Range:</label>
+            <input type="text" id="ov_range" placeholder="Opcional">
+          </div>
+          <div class="input-group">
+            <label for="ov_ponto">Ponto:</label>
+            <input type="text" id="ov_ponto" placeholder="Opcional">
+          </div>
+          <div class="input-group">
+            <label for="ov_ultimo_Ponto">Ultimo_Ponto:</label>
+            <input type="text" id="ov_ultimo_Ponto" placeholder="Padrão: {global:ultimoPonto}">
+          </div>
+          <div class="input-group">
+            <label for="ov_input">Input:</label>
+            <input type="text" id="ov_input" placeholder="Opcional">
+          </div>
+          <div class="input-group">
+            <label for="ov_tentativa">Tentativa:</label>
+            <input type="text" id="ov_tentativa" placeholder="Opcional">
+          </div>
+          <div class="input-group">
+            <label for="ov_ponto_origem">Ponto_Origem:</label>
+            <input type="text" id="ov_ponto_origem" placeholder="Opcional">
+          </div>
+          <div class="input-group">
+            <label for="ov_produto">Produto:</label>
+            <input type="text" id="ov_produto" placeholder="Ex: {global:produto}">
+          </div>
+          <div class="input-group">
+            <label for="ov_operacaoDestino">[Operacao_Destino]:</label>
+            <input type="text" id="ov_operacaoDestino" placeholder="Substitui [Operacao_Destino]">
+          </div>
+        </div>
+      </details>
+
+      <div class="button-group">
+        <button class="btn-primary" type="button" id="btnValidar">🚀 Validar Miro x Código Fonte (.XML)</button>
+        <button class="btn-clear" type="button" id="btnLimpar">🗑️ Limpar Tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RESULTADO DA AUDITORIA ===================== -->
+  <div class="conteudo_pagina">
+    <div class="container">
+      <div class="output-section">
+        <div class="section-title resultado-header">
+          <span class="section-title-left">2. Resultado da Validação (Miro x Código Fonte)</span>
+          <span class="edit-hint-pill">🔍 Comparação parâmetro a parâmetro (Miro vs XML)</span>
+        </div>
+
+        <!-- KPIs -->
+        <div id="dashboardKpiGrid" class="dashboard-kpi-grid hidden"></div>
+
+        <!-- Alertas e Resumo por Frame -->
+        <div id="alertasContainer"></div>
+
+        <!-- Barra Sticky com Filtros e Exportações -->
+        <div id="stickyBar" class="sticky-bar-wrapper hidden">
+          <div class="tabela-acoes">
+            <div class="filtro-container">
+              <input type="text" id="filtroTabela" class="filtro-input"
+                     placeholder="Filtrar por ponto, ActionID, evento, validação, fluxo..."
+                     aria-label="Filtrar resultados">
+            </div>
+
+            <div class="status-filter-pills" role="group" aria-label="Filtrar por status">
+              <button type="button" class="status-pill active" data-status="all">Todos</button>
+              <button type="button" class="status-pill status-pill--err" data-status="issues">⚠️ Com Divergências</button>
+              <button type="button" class="status-pill status-pill--err" data-status="missing_xml">🔴 Faltando no XML</button>
+              <button type="button" class="status-pill status-pill--err" data-status="field_error">🔴 Erro em Campo</button>
+              <button type="button" class="status-pill status-pill--warn" data-status="extra_xml">🟡 Extras no XML</button>
+              <button type="button" class="status-pill status-pill--ok" data-status="ok">✅ Conformes</button>
+            </div>
+
+            <div class="contador-badge" id="contadorBadge">Visíveis: 0 / Total: 0</div>
+
+            <div class="view-toggle-group" role="group" aria-label="Alternar modo de visualização">
+              <button type="button" class="btn-view-mode active" id="btnViewLinhas">📋 Tabela Diff</button>
+              <button type="button" class="btn-view-mode" id="btnViewCaixinhas">🗂️ Caixinhas Lado a Lado</button>
+            </div>
+
+            <button class="btn-acao-tabela btn-copy-action" type="button" id="btnCopiarResumo">📋 Copiar Relatório</button>
+            <button class="btn-acao-tabela btn-excel" type="button" id="btnExcel">📊 Excel</button>
+            <button class="btn-acao-tabela btn-pdf-dashboard" type="button" id="btnPdfDashboard">📑 PDF Auditoria</button>
+          </div>
+        </div>
+
+        <div id="tabelasContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
+
+    /* =========================================================
+       1) CONFIGURAÇÃO PDF.JS & TEMA CLARO / ESCURO
+       ========================================================= */
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon   = document.getElementById('themeIcon');
+    const themeText   = document.getElementById('themeText');
+
+    function aplicarTema(escuro) {
+      document.body.classList.toggle('dark-mode', escuro);
+      themeIcon.textContent = escuro ? '☀️' : '🌙';
+      themeText.textContent = escuro ? 'Claro' : 'Escuro';
+    }
+
+    let temaSalvo = 'light';
+    try { temaSalvo = localStorage.getItem('theme') || 'light'; } catch (e) {}
+    aplicarTema(temaSalvo === 'dark');
+
+    themeToggle.addEventListener('click', function () {
+      const escuro = !document.body.classList.contains('dark-mode');
+      try { localStorage.setItem('theme', escuro ? 'dark' : 'light'); } catch (e) {}
+      aplicarTema(escuro);
+    });
+
+    /* =========================================================
+       2) DEFINIÇÃO DOS CAMPOS & PARSER ANTI-LIXO DO MIRO
+       ========================================================= */
+    const CAMPOS = [
+      {
+        key: 'event_name',
+        nome: 'event_name',
+        xmlIndex: 4,
+        inputId: 'ov_event_name',
+        aliases: ['event_name', 'event-name', 'event name', 'eventname', 'vent_name', 'vent-name', 'vent name', 'evnt_name', 'evento']
+      },
+      {
+        key: 'validacao',
+        nome: 'Validacao',
+        xmlIndex: 5,
+        inputId: 'ov_validacao',
+        aliases: ['validacao', 'validação', 'alidacao', 'alidação', 'validacão']
+      },
+      {
+        key: 'fluxo',
+        nome: 'Fluxo',
+        xmlIndex: 6,
+        inputId: 'ov_fluxo',
+        aliases: ['fluxo', 'luxo']
+      },
+      {
+        key: 'indicador',
+        nome: 'Indicador',
+        xmlIndex: 7,
+        inputId: 'ov_indicador',
+        aliases: ['indicador', 'ndicador', 'status_chamada', 'status chamada']
+      },
+      {
+        key: 'range',
+        nome: 'Range',
+        xmlIndex: 8,
+        inputId: 'ov_range',
+        aliases: ['range', 'ange']
+      },
+      {
+        key: 'ponto',
+        nome: 'Ponto',
+        xmlIndex: 9,
+        inputId: 'ov_ponto',
+        aliases: ['ponto']
+      },
+      {
+        key: 'ultimo_Ponto',
+        nome: 'Ultimo_Ponto',
+        xmlIndex: 10,
+        inputId: 'ov_ultimo_Ponto',
+        aliases: ['ultimo_ponto', 'ultimo-ponto', 'ultimo ponto', 'último ponto', 'último_ponto', 'ltimo_ponto', 'timo_ponto', 'ultimoponto']
+      },
+      {
+        key: 'input',
+        nome: 'Input',
+        xmlIndex: 11,
+        inputId: 'ov_input',
+        aliases: ['input', 'nput']
+      },
+      {
+        key: 'tentativa',
+        nome: 'Tentativa',
+        xmlIndex: 12,
+        inputId: 'ov_tentativa',
+        aliases: ['tentativa', 'entativa']
+      },
+      {
+        key: 'ponto_origem',
+        nome: 'Ponto_Origem',
+        xmlIndex: 13,
+        inputId: 'ov_ponto_origem',
+        aliases: ['ponto_origem', 'ponto-origem', 'ponto origem', 'pontoorigem', 'onto_origem', 'ponto de origem']
+      },
+      {
+        key: 'produto',
+        nome: 'Produto',
+        xmlIndex: 14,
+        inputId: 'ov_produto',
+        aliases: ['produto', 'roduto']
+      }
+    ];
+
+    const CAMPO_TIMESTAMP = {
+      key: 'timestamp',
+      nome: 'Timestamp',
+      aliases: ['timestamp', 'time_stamp', 'time-stamp', 'time stamp', 'imestamp', 'ime_stamp']
+    };
+
+    const ALIASES = (function () {
+      const lista = [];
+      CAMPOS.concat([CAMPO_TIMESTAMP]).forEach(campo => {
+        const apelidos = new Set([].concat(campo.aliases, [campo.key, campo.nome]));
+        apelidos.forEach(apelido => {
+          if (!apelido) return;
+          lista.push({
+            alias: String(apelido).toLowerCase(),
+            key: campo.key,
+            nomeOficial: campo.nome
+          });
+        });
+      });
+      lista.sort((a, b) => b.alias.length - a.alias.length);
+      return lista;
+    })();
+
+    function normalizarTexto(texto) {
+      if (!texto) return '';
+      let t = String(texto);
+      t = t.replace(/\t/g, '\n');
+      t = t.replace(/([^\r\n])\s*((?:e?vent[_-\s]?name|evnt_name)\b)/gi, '$1\n$2');
+      t = t.replace(/(\]\s*)(validacao|validação|fluxo|indicador|range|ponto|ultimo[_-\s]?ponto|input|tentativa|ponto[_-\s]?origem|produto|time[_-\s]?stamp)\b/gi, '$1\n$2');
+      return t;
+    }
+
+    function separarLinha(linhaOriginal) {
+      let linha = String(linhaOriginal)
+        .replace(/^\s*(?:[-–—•*·]|\d+[.)])\s+/, '')
+        .trim();
+
+      if (!linha) return null;
+      const minuscula = linha.toLowerCase();
+
+      for (let i = 0; i < ALIASES.length; i++) {
+        const item = ALIASES[i];
+        const alias = item.alias;
+        if (minuscula.length < alias.length) continue;
+        if (minuscula.slice(0, alias.length) !== alias) continue;
+
+        const resto = linha.slice(alias.length);
+        if (resto === '') {
+          return { key: item.key, valor: '' };
+        }
+
+        const primeiroChar = resto.charAt(0);
+        if (!/[\s:=]/.test(primeiroChar) && primeiroChar !== '[') continue;
+
+        const valor = resto
+          .replace(/^\s*[:=]\s*/, '')
+          .replace(/^\s+/, '')
+          .trim();
+
+        return { key: item.key, valor: valor };
+      }
+      return null;
+    }
+
+    function blocoEstruturaValida(bloco) {
+      const chaves = Object.keys(bloco).filter(k => !k.startsWith('_'));
+      if (!bloco.event_name || chaves.length < 4) return false;
+      return Boolean(bloco.ponto || bloco.fluxo || bloco.range || bloco.timestamp);
+    }
+
+    function extrairBlocosMiro(textoOriginal) {
+      const texto = normalizarTexto(textoOriginal);
+      const linhas = texto.split(/\r?\n/);
+      const blocos = [];
+      let atual = null;
+
+      function fecharBloco() {
+        if (atual && blocoEstruturaValida(atual)) {
+          blocos.push(atual);
+        }
+        atual = null;
+      }
+
+      for (let i = 0; i < linhas.length; i++) {
+        const linha = linhas[i].trim();
+        if (!linha) continue;
+
+        const campo = separarLinha(linha);
+        if (!campo) continue;
+
+        if (!atual) {
+          if (campo.key !== 'event_name') continue;
+          atual = {};
+        } else if (campo.key === 'event_name') {
+          fecharBloco();
+          atual = {};
+        }
+
+        if (campo.valor === '') {
+          let nextIdx = i + 1;
+          while (nextIdx < linhas.length && !linhas[nextIdx].trim()) {
+            nextIdx++;
+          }
+          if (nextIdx < linhas.length) {
+            const nextLinha = linhas[nextIdx].trim();
+            const nextCampo = separarLinha(nextLinha);
+            const pareceValorDeTag = /^\[.*\]$/.test(nextLinha) || nextLinha.split(/\s+/).length <= 2;
+            if (!nextCampo && pareceValorDeTag) {
+              campo.valor = nextLinha;
+              i = nextIdx;
+            }
+          }
+        }
+
+        const existente = atual[campo.key];
+        if (existente === undefined || existente === '' || campo.valor !== '') {
+          atual[campo.key] = campo.valor;
+        }
+
+        if (campo.key === 'timestamp') {
+          fecharBloco();
+        }
+      }
+
+      fecharBloco();
+      return blocos;
+    }
+
+    /* =========================================================
+       3) PARSER DO CÓDIGO FONTE XML (.XML)
+       ========================================================= */
+    let xmlCarregado = null; // { fileName, scriptName, implPath, totalActions, tags, auxActions, snippetVars }
+
+    function parseXmlCodigoFonte(xmlText, fileName) {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+      const parseErr = xmlDoc.querySelector('parsererror');
+      if (parseErr) {
+        throw new Error('Arquivo XML inválido ou malformado: ' + parseErr.textContent.slice(0, 160));
+      }
+
+      const libItem = xmlDoc.querySelector('LibraryItem');
+      const scriptName = libItem ? (libItem.getAttribute('Name') || fileName) : fileName;
+      const implPathEl = xmlDoc.querySelector('LibraryItem > ImplPath');
+      const implPath = implPathEl ? implPathEl.textContent.trim() : '—';
+
+      const actionNodes = Array.from(xmlDoc.querySelectorAll('Actions > ActionStruct'));
+
+      // Detecta atribuições em SNIPPET (ex: ASSIGN ponto_saudacao = 10501)
+      const snippetVars = {};
+      actionNodes.forEach(node => {
+        const actionType = (node.querySelector('Action')?.textContent || '').trim().toUpperCase();
+        if (actionType !== 'SNIPPET') return;
+        const code = node.querySelector('Parameters > string')?.textContent || '';
+        const regexAssign = /\bASSIGN\s+([a-zA-Z0-9_:]+)\s*=\s*("[^"]*"|'[^']*'|\d+)/gi;
+        let m;
+        while ((m = regexAssign.exec(code)) !== null) {
+          const varName = m[1].trim();
+          const valLimpo = m[2].replace(/^["']|["']$/g, '').trim();
+          if (!snippetVars[varName]) snippetVars[varName] = new Set();
+          snippetVars[varName].add(valLimpo);
+        }
+      });
+
+      const tags = [];
+      const auxActions = [];
+
+      actionNodes.forEach(node => {
+        const actionType = (node.querySelector('Action')?.textContent || '').trim().toUpperCase();
+        if (actionType !== 'RUNSUB') return;
+
+        const actionId = (node.querySelector('ActionID')?.textContent || '').trim();
+        const caption = (node.querySelector('Caption')?.textContent || '').trim();
+        const paramNodes = Array.from(node.querySelectorAll('Parameters > string'));
+        const params = paramNodes.map(p => (p.textContent || '').trim());
+
+        const subPath = (params[0] || '').toLowerCase();
+        const ehMarkScript =
+          subPath.includes('marcaponto') ||
+          subPath.includes('marca_ponto') ||
+          subPath.includes('mark_script') ||
+          subPath.includes('markscript') ||
+          subPath.includes('pathtagueamento') ||
+          subPath.includes('tagueamento') ||
+          (/^sp\s*\d+/i.test(caption) && params.length >= 10);
+
+        if (!ehMarkScript) return;
+
+        const item = {
+          actionId,
+          caption,
+          subPath: params[0] || '',
+          totalParams: params.length,
+          event_name:   params[4] || '',
+          validacao:    params[5] || '',
+          fluxo:        params[6] || '',
+          indicador:    params[7] || '',
+          range:        params[8] || '',
+          ponto:        params[9] || '',
+          ultimo_Ponto: params[10] || '',
+          input:        params[11] || '',
+          tentativa:    params[12] || '',
+          ponto_origem: params[13] || '',
+          produto:      params[14] || ''
+        };
+
+        // Ignora blocos auxiliares vazios (ex: SP VAZIO) ou Salva Ponto do Onrelease ({global:statusOnRelease} / abandono)
+        const ehAuxiliar =
+          !item.ponto &&
+          !item.event_name &&
+          (
+            params.length <= 4 ||
+            item.indicador.toLowerCase().includes('statusonrelease') ||
+            item.indicador.toLowerCase().includes('abandono') ||
+            caption.toLowerCase().includes('salva ponto') ||
+            caption.toLowerCase().includes('vazio')
+          );
+
+        if (ehAuxiliar) {
+          auxActions.push(item);
+        } else {
+          // Verifica se Ponto é variável dinâmica (ex: {ponto_saudacao})
+          const matchVar = /^\{([^}]+)\}$/.exec(item.ponto);
+          if (matchVar && snippetVars[matchVar[1]]) {
+            item.resolvedPontos = Array.from(snippetVars[matchVar[1]]);
+          } else {
+            item.resolvedPontos = [];
+          }
+          tags.push(item);
+        }
+      });
+
+      return {
+        fileName,
+        scriptName,
+        implPath,
+        totalActions: actionNodes.length,
+        tags,
+        auxActions,
+        snippetVars
+      };
+    }
+
+    /* =========================================================
+       4) LEITURA DE PDF (PDF.JS)
+       ========================================================= */
+    async function extrairTextoDePdf(file) {
+      if (!window.pdfjsLib) {
+        throw new Error('Biblioteca PDF.js não carregada. Verifique sua conexão com a internet.');
+      }
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const paginasTexto = [];
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const textContent = await page.getTextContent();
+
+        // Ordena itens por posição Y (descendente) e X (ascendente) para preservar linhas do frame Miro
+        const items = textContent.items
+          .filter(it => it.str && it.str.trim() !== '')
+          .map(it => ({
+            str: it.str,
+            x: it.transform[4],
+            y: it.transform[5]
+          }))
+          .sort((a, b) => {
+            if (Math.abs(b.y - a.y) > 4) return b.y - a.y;
+            return a.x - b.x;
+          });
+
+        let ultimaY = null;
+        let linhaAtual = [];
+        const linhasPagina = [];
+
+        items.forEach(it => {
+          if (ultimaY === null || Math.abs(it.y - ultimaY) <= 4) {
+            linhaAtual.push(it.str);
+          } else {
+            linhasPagina.push(linhaAtual.join(' '));
+            linhaAtual = [it.str];
+          }
+          ultimaY = it.y;
+        });
+        if (linhaAtual.length) {
+          linhasPagina.push(linhaAtual.join(' '));
+        }
+
+        paginasTexto.push(linhasPagina.join('\n'));
+      }
+
+      return paginasTexto.join('\n\n');
+    }
+
+    /* =========================================================
+       5) MOTOR DE VALIDAÇÃO (MIRO x CÓDIGO FONTE XML)
+       ========================================================= */
+    function lerRegrasAtivas() {
+      return {
+        ruleIndicador:     document.getElementById('chkRuleIndicador').checked,
+        ruleUltimoPonto:   document.getElementById('chkRuleUltimoPonto').checked,
+        ruleBrackets:      document.getElementById('chkRuleBrackets').checked,
+        ruleProdutoGlobal: document.getElementById('chkRuleProdutoGlobal').checked,
+        ruleMissingInXml:  document.getElementById('chkRuleMissingInXml').checked,
+        ruleExtraInXml:    document.getElementById('chkRuleExtraInXml').checked,
+        ruleLiteralMatch:  document.getElementById('chkRuleLiteralMatch').checked,
+        ruleCaptionPonto:  document.getElementById('chkRuleCaptionPonto').checked,
+        ruleSnippetVars:   document.getElementById('chkRuleSnippetVars').checked
+      };
+    }
+
+    function lerOverrides() {
+      const overrides = {};
+      let ativos = 0;
+      CAMPOS.forEach(campo => {
+        const el = document.getElementById(campo.inputId);
+        const val = el ? el.value.trim() : '';
+        overrides[campo.key] = val;
+        if (val !== '') ativos++;
+      });
+      const elOp = document.getElementById('ov_operacaoDestino');
+      overrides._operacaoDestino = elOp ? elOp.value.trim() : '';
+      if (overrides._operacaoDestino !== '') ativos++;
+
+      const badge = document.getElementById('overridesBadge');
+      if (badge) {
+        badge.textContent = ativos > 0 ? `${ativos} sobrescrita(s) ativa(s)` : 'Nenhuma sobrescrita';
+      }
+      return overrides;
+    }
+
+    function temColchetes(valor) {
+      return /^\[.+\]$/.test(String(valor || '').trim());
+    }
+
+    function validarParMiroXml(miroRaw, xmlItem, regras, overrides) {
+      const cellResults = {};
+      let hasError = false;
+      let hasWarning = false;
+
+      // Caso 1: Ponto existe no Miro mas NÃO foi encontrado no XML
+      if (miroRaw && !xmlItem) {
+        if (regras.ruleMissingInXml) {
+          hasError = true;
+        }
+        CAMPOS.forEach(c => {
+          cellResults[c.key] = {
+            miro: miroRaw[c.key] || '',
+            xml: '(ausente no XML)',
+            status: regras.ruleMissingInXml ? 'error' : 'ok',
+            note: regras.ruleMissingInXml ? 'Faltando no XML' : ''
+          };
+        });
+        return {
+          tipo: 'missing_xml',
+          rowStatus: hasError ? 'error' : 'ok',
+          statusLabel: '🔴 Faltando no XML',
+          actionId: '—',
+          caption: 'Não encontrado no .XML',
+          ponto: miroRaw.ponto || '—',
+          fluxo: miroRaw.fluxo || '(vazio)',
+          event_name: miroRaw.event_name || '(vazio)',
+          cellResults
+        };
+      }
+
+      // Caso 2: Ponto existe no XML mas NÃO consta no Miro
+      if (!miroRaw && xmlItem) {
+        if (regras.ruleExtraInXml) {
+          hasWarning = true;
+        }
+
+        // Ainda assim valida as regras obrigatórias do XML ({global:tipoDesconexao}, {global:ultimoPonto}, Caption)
+        CAMPOS.forEach(c => {
+          const xVal = String(xmlItem[c.key] || '').trim();
+          let st = 'ok';
+          let note = '';
+
+          if (c.key === 'indicador' && regras.ruleIndicador && xVal !== '{global:tipoDesconexao}') {
+            st = 'error';
+            note = 'Exige {global:tipoDesconexao}';
+            hasError = true;
+          } else if (c.key === 'ultimo_Ponto' && regras.ruleUltimoPonto && xVal !== '{global:ultimoPonto}') {
+            st = 'error';
+            note = 'Exige {global:ultimoPonto}';
+            hasError = true;
+          } else if (c.key === 'ponto' && regras.ruleCaptionPonto && xmlItem.caption) {
+            const matchCap = /\bSP\s+(\d{4,6})\b/i.exec(xmlItem.caption);
+            if (matchCap && /^\d+$/.test(xVal) && matchCap[1] !== xVal) {
+              st = 'warning';
+              note = `Caption diz ${matchCap[1]}`;
+              hasWarning = true;
+            }
+          }
+
+          cellResults[c.key] = {
+            miro: '(não documentado)',
+            xml: xVal,
+            status: st,
+            note
+          };
+        });
+
+        const rowStatus = hasError ? 'error' : (hasWarning ? 'warning' : 'ok');
+        return {
+          tipo: 'extra_xml',
+          rowStatus,
+          statusLabel: hasError ? '🔴 Extra + Erro XML' : (hasWarning ? '🟡 Extra no XML' : '✅ Extra (OK)'),
+          actionId: xmlItem.actionId,
+          caption: xmlItem.caption || '—',
+          ponto: xmlItem.ponto || '—',
+          fluxo: xmlItem.fluxo || '(vazio)',
+          event_name: xmlItem.event_name || '(vazio)',
+          cellResults
+        };
+      }
+
+      // Caso 3: Ponto encontrado em AMBOS (Miro e XML) -> Validação campo a campo!
+      CAMPOS.forEach(c => {
+        const key = c.key;
+        const mOrig = String(miroRaw[key] || '').trim();
+        const xVal  = String(xmlItem[key] || '').trim();
+        const ovVal = String(overrides[key] || '').trim();
+
+        let status = 'ok';
+        let note = '';
+
+        // 1. Regra obrigatória Indicador (Status_Chamada) = {global:tipoDesconexao}
+        if (key === 'indicador' && regras.ruleIndicador) {
+          const esperadoInd = ovVal || '{global:tipoDesconexao}';
+          if (xVal !== esperadoInd) {
+            status = 'error';
+            note = `Exige ${esperadoInd}`;
+          } else {
+            note = 'OK (Global)';
+          }
+        }
+        // 2. Regra obrigatória Ultimo_Ponto = {global:ultimoPonto}
+        else if (key === 'ultimo_Ponto' && regras.ruleUltimoPonto) {
+          const esperadoUlt = ovVal || '{global:ultimoPonto}';
+          if (xVal !== esperadoUlt) {
+            status = 'error';
+            note = `Exige ${esperadoUlt}`;
+          } else {
+            note = 'OK (Global)';
+          }
+        }
+        // 3. Regra de Produto ({global:produto} ou sobrescrita)
+        else if (key === 'produto') {
+          if (ovVal) {
+            if (xVal !== ovVal) {
+              status = 'error';
+              note = `Sobrescrita: ${ovVal}`;
+            } else {
+              note = 'OK (Sobrescrita)';
+            }
+          } else if (regras.ruleProdutoGlobal && xVal === '{global:produto}') {
+            status = 'ok';
+            note = 'OK ({global:produto})';
+          } else if (regras.ruleBrackets && temColchetes(mOrig)) {
+            if (!xVal) {
+              status = 'error';
+              note = 'Vazio no XML';
+            } else {
+              note = 'OK ([...] preenchido)';
+            }
+          } else if (regras.ruleLiteralMatch && mOrig !== xVal) {
+            status = 'error';
+            note = 'Divergente';
+          }
+        }
+        // 4. Demais campos (event_name, Validacao, Fluxo, Range, Ponto, Input, Tentativa, Ponto_Origem)
+        else {
+          let esperado = mOrig;
+          if (ovVal) {
+            esperado = ovVal;
+          } else if (key === 'validacao' && mOrig === '[Operacao_Destino]' && overrides._operacaoDestino) {
+            esperado = overrides._operacaoDestino;
+          }
+
+          // Verifica coerência Caption vs Ponto no XML
+          if (key === 'ponto' && regras.ruleCaptionPonto && xmlItem.caption) {
+            const matchCap = /\bSP\s+(\d{4,6})\b/i.exec(xmlItem.caption);
+            if (matchCap && /^\d+$/.test(xVal) && matchCap[1] !== xVal) {
+              status = 'warning';
+              note = `Caption diz ${matchCap[1]}`;
+            }
+          }
+
+          // Se Miro tem [...] (e não foi sobrescrito por valor literal), basta estar preenchido no XML!
+          if (!ovVal && regras.ruleBrackets && temColchetes(esperado)) {
+            if (!xVal) {
+              status = 'error';
+              note = 'Vazio no XML (exige valor)';
+            } else {
+              if (status === 'ok') note = 'OK ([...] preenchido)';
+            }
+          }
+          // Se Ponto no XML é variável de Snippet (ex: {ponto_saudacao}) e bate na lista resolvida
+          else if (
+            key === 'ponto' &&
+            regras.ruleSnippetVars &&
+            xmlItem.resolvedPontos &&
+            xmlItem.resolvedPontos.includes(esperado)
+          ) {
+            note = `OK (via ${xVal})`;
+          }
+          // Comparação literal exata
+          else if (regras.ruleLiteralMatch) {
+            if (esperado !== xVal) {
+              status = 'error';
+              note = !xVal && esperado ? 'Vazio no XML' : (!esperado && xVal ? 'Deveria ser vazio' : 'Divergente');
+            }
+          }
+        }
+
+        if (status === 'error') hasError = true;
+        if (status === 'warning') hasWarning = true;
+
+        cellResults[key] = {
+          miro: mOrig,
+          xml: xVal,
+          status,
+          note
+        };
+      });
+
+      const temErroCampo = hasError;
+      const rowStatus = hasError ? 'error' : (hasWarning ? 'warning' : 'ok');
+
+      return {
+        tipo: temErroCampo ? 'field_error' : (hasWarning ? 'warning' : 'ok'),
+        rowStatus,
+        statusLabel: hasError ? '🔴 Divergente' : (hasWarning ? '🟡 Alerta' : '✅ Conforme'),
+        actionId: xmlItem.actionId,
+        caption: xmlItem.caption || '—',
+        ponto: miroRaw.ponto || xmlItem.ponto || '—',
+        fluxo: miroRaw.fluxo || xmlItem.fluxo || '(vazio)',
+        event_name: miroRaw.event_name || xmlItem.event_name || '(vazio)',
+        cellResults
+      };
+    }
+
+    /* =========================================================
+       6) RENDERIZAÇÃO DA AUDITORIA, KPIs, FILTROS E EXPORTAÇÕES
+       ========================================================= */
+    const inputText        = document.getElementById('inputText');
+    const dashboardKpiGrid = document.getElementById('dashboardKpiGrid');
+    const alertasContainer = document.getElementById('alertasContainer');
+    const tabelasContainer = document.getElementById('tabelasContainer');
+    const stickyBar        = document.getElementById('stickyBar');
+    const contadorBadge    = document.getElementById('contadorBadge');
+    const filtroInput      = document.getElementById('filtroTabela');
+    const btnViewLinhas    = document.getElementById('btnViewLinhas');
+    const btnViewCaixinhas = document.getElementById('btnViewCaixinhas');
+
+    let resultadosAtuais = [];
+    let ultimoResumoAuditoria = null;
+    let statusFilterAtivo = 'all';
+    let modoVisualizacao = 'linhas';
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+    function formatarPercentual(pct) {
+      const arred = Math.round(pct * 10) / 10;
+      return (Number.isInteger(arred) ? String(arred) : arred.toFixed(1).replace('.', ',')) + '%';
+    }
+
+    function executarValidacao() {
+      const textoMiro = inputText.value;
+      const blocosMiro = extrairBlocosMiro(textoMiro);
+      const regras = lerRegrasAtivas();
+      const overrides = lerOverrides();
+
+      const miroStatusPill = document.getElementById('miroStatusPill');
+      miroStatusPill.textContent = `${blocosMiro.length} ponto(s) lido(s)`;
+      miroStatusPill.classList.toggle('loaded', blocosMiro.length > 0);
+
+      tabelasContainer.innerHTML = '';
+      alertasContainer.innerHTML = '';
+      dashboardKpiGrid.innerHTML = '';
+      dashboardKpiGrid.classList.add('hidden');
+
+      if (!xmlCarregado && blocosMiro.length === 0) {
+        resultadosAtuais = [];
+        ultimoResumoAuditoria = null;
+        stickyBar.classList.add('hidden');
+        contadorBadge.textContent = 'Visíveis: 0 / Total: 0';
+        return;
+      }
+
+      if (!xmlCarregado || blocosMiro.length === 0) {
+        resultadosAtuais = [];
+        ultimoResumoAuditoria = null;
+        stickyBar.classList.add('hidden');
+        const aviso = document.createElement('div');
+        aviso.className = 'info-banner';
+        aviso.textContent = !xmlCarregado
+          ? 'Carregue o arquivo .XML do código fonte na coluna da esquerda para iniciar o cruzamento com os pontos do Miro.'
+          : 'Cole os pontos do Miro ou suba o arquivo .PDF na coluna da direita para iniciar a validação contra o .XML carregado.';
+        tabelasContainer.appendChild(aviso);
+        return;
+      }
+
+      // Indexa ações do XML por Ponto (e também por pontos resolvidos via Snippet)
+      const xmlPorPonto = new Map();
+      const xmlUsados = new Set();
+
+      xmlCarregado.tags.forEach((tagXml, idx) => {
+        const p = String(tagXml.ponto || '').trim();
+        if (p) {
+          if (!xmlPorPonto.has(p)) xmlPorPonto.set(p, []);
+          xmlPorPonto.get(p).push({ tag: tagXml, idx });
+        }
+        if (tagXml.resolvedPontos && tagXml.resolvedPontos.length) {
+          tagXml.resolvedPontos.forEach(rp => {
+            if (!xmlPorPonto.has(rp)) xmlPorPonto.set(rp, []);
+            xmlPorPonto.get(rp).push({ tag: tagXml, idx });
+          });
+        }
+      });
+
+      const listaResultados = [];
+
+      // 1. Percorre todos os pontos do Miro e cruza com o XML
+      blocosMiro.forEach(blocoMiro => {
+        const pMiro = String(blocoMiro.ponto || '').trim();
+        let matchXml = null;
+
+        if (pMiro && xmlPorPonto.has(pMiro)) {
+          const candidatos = xmlPorPonto.get(pMiro);
+          const naoUsado = candidatos.find(c => !xmlUsados.has(c.idx));
+          const escolhido = naoUsado || candidatos[0];
+          xmlUsados.add(escolhido.idx);
+          matchXml = escolhido.tag;
+        }
+
+        listaResultados.push(validarParMiroXml(blocoMiro, matchXml, regras, overrides));
+      });
+
+      // 2. Adiciona pontos que estão no XML mas NÃO foram consumidos pelo Miro
+      xmlCarregado.tags.forEach((tagXml, idx) => {
+        if (!xmlUsados.has(idx)) {
+          listaResultados.push(validarParMiroXml(null, tagXml, regras, overrides));
+        }
+      });
+
+      resultadosAtuais = listaResultados;
+      renderizarTudo();
+      stickyBar.classList.remove('hidden');
+    }
+
+    function renderizarTudo() {
+      const total = resultadosAtuais.length;
+      const totalConformes = resultadosAtuais.filter(r => r.rowStatus === 'ok').length;
+      const totalFaltandoXml = resultadosAtuais.filter(r => r.tipo === 'missing_xml').length;
+      const totalErroCampo = resultadosAtuais.filter(r => r.tipo === 'field_error').length;
+      const totalExtrasXml = resultadosAtuais.filter(r => r.tipo === 'extra_xml').length;
+      const totalCriticos = resultadosAtuais.filter(r => r.rowStatus === 'error').length;
+      const totalAlertas = resultadosAtuais.filter(r => r.rowStatus === 'warning').length;
+      const exatidao = total > 0 ? (totalConformes / total) * 100 : 100;
+
+      // Estatísticas por Frame (Fluxo)
+      const statsFrames = {};
+      resultadosAtuais.forEach(r => {
+        const f = r.fluxo || '(vazio)';
+        if (!statsFrames[f]) {
+          statsFrames[f] = { nome: f, total: 0, corretos: 0, criticos: 0, alertas: 0 };
+        }
+        statsFrames[f].total++;
+        if (r.rowStatus === 'ok') statsFrames[f].corretos++;
+        else if (r.rowStatus === 'error') statsFrames[f].criticos++;
+        else statsFrames[f].alertas++;
+      });
+
+      const listaFrames = Object.values(statsFrames).map(st => {
+        st.exatidao = st.total > 0 ? (st.corretos / st.total) * 100 : 100;
+        return st;
+      }).sort((a, b) => a.exatidao - b.exatidao || b.criticos - a.criticos);
+
+      ultimoResumoAuditoria = {
+        total,
+        totalConformes,
+        totalCriticos,
+        totalAlertas,
+        totalFaltandoXml,
+        totalErroCampo,
+        totalExtrasXml,
+        exatidao,
+        listaFrames
+      };
+
+      // KPIs
+      const toneAcc = exatidao >= 100 ? 'verde' : (exatidao >= 70 ? 'amarelo' : 'vermelho');
+      const kpis = [
+        {
+          label: 'Total Analisado',
+          value: String(total),
+          sub: `${listaFrames.length} frame(s) • XML: ${xmlCarregado.tags.length} tag(s)`,
+          tone: 'azul',
+          filter: 'all'
+        },
+        {
+          label: 'Conformidade Geral',
+          value: formatarPercentual(exatidao),
+          sub: `${totalConformes} de ${total} pontos 100% ok`,
+          tone: toneAcc,
+          progress: exatidao,
+          filter: null
+        },
+        {
+          label: 'Pontos Conformes',
+          value: String(totalConformes),
+          sub: 'Miro e Código XML batem',
+          tone: 'verde',
+          filter: 'ok'
+        },
+        {
+          label: 'Erros / Divergências',
+          value: String(totalCriticos),
+          sub: `${totalFaltandoXml} faltando XML • ${totalErroCampo} divergente(s)`,
+          tone: 'vermelho',
+          filter: 'issues'
+        },
+        {
+          label: 'Extras / Alertas XML',
+          value: String(totalAlertas),
+          sub: `${totalExtrasXml} não documentado(s) no Miro`,
+          tone: 'amarelo',
+          filter: 'extra_xml'
+        }
+      ];
+
+      dashboardKpiGrid.innerHTML = kpis.map(k => `
+        <div class="kpi-card kpi-card--${k.tone} ${k.filter ? 'kpi-card--clickable' : ''}" ${k.filter ? `data-kpi-filter="${k.filter}"` : ''}>
+          <div class="kpi-label">${escapeHtml(k.label)}</div>
+          <div class="kpi-value">${escapeHtml(k.value)}</div>
+          ${k.progress !== undefined ? `<div class="kpi-progress-track"><div class="kpi-progress-fill" style="width:${k.progress.toFixed(1)}%"></div></div>` : ''}
+          <div class="kpi-sub">${escapeHtml(k.sub)}</div>
+        </div>
+      `).join('');
+
+      dashboardKpiGrid.querySelectorAll('[data-kpi-filter]').forEach(el => {
+        el.addEventListener('click', () => {
+          selecionarFiltroStatus(el.getAttribute('data-kpi-filter'));
+          stickyBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+      dashboardKpiGrid.classList.remove('hidden');
+
+      // Alertas no topo + Tabela por Frame
+      alertasContainer.innerHTML = '';
+
+      if (totalFaltandoXml > 0) {
+        const div = document.createElement('div');
+        div.className = 'alerta-topo alerta-topo--danger';
+        div.innerHTML = `<span>🔴 <strong>Pontos do Miro Ausentes no Código XML (${totalFaltandoXml}):</strong> Existem pontos na documentação que não foram encontrados no script <code>${escapeHtml(xmlCarregado.fileName)}</code>.</span>`;
+        alertasContainer.appendChild(div);
+      }
+
+      if (totalErroCampo > 0) {
+        const div = document.createElement('div');
+        div.className = 'alerta-topo alerta-topo--danger';
+        div.innerHTML = `<span>🔴 <strong>Divergências de Parâmetros (${totalErroCampo}):</strong> Verifique as células em vermelho (valores diferentes do Miro, <code>{global:tipoDesconexao}</code> ou <code>{global:ultimoPonto}</code> ausentes).</span>`;
+        alertasContainer.appendChild(div);
+      }
+
+      if (totalExtrasXml > 0) {
+        const div = document.createElement('div');
+        div.className = 'alerta-topo alerta-topo--warning';
+        div.innerHTML = `<span>🟡 <strong>Pontos Extras no Código XML (${totalExtrasXml}):</strong> Pontos presentes no script <code>.xml</code> que não constam na documentação colada/enviada.</span>`;
+        alertasContainer.appendChild(div);
+      }
+
+      if (listaFrames.length > 0) {
+        const detailsFrames = document.createElement('details');
+        detailsFrames.className = 'validators-dropdown';
+        detailsFrames.innerHTML = `
+          <summary class="validators-summary">
+            <span class="validators-summary-left"><span>🖼️ Exatidão por Frame (Fluxo)</span></span>
+            <span class="validators-badge">${listaFrames.length} frame(s) • Conformidade: ${formatarPercentual(exatidao)}</span>
+          </summary>
+          <div class="resumo-eventos-body">
+            <div class="frames-table-wrapper">
+              <table class="frames-quality-table">
+                <thead>
+                  <tr>
+                    <th>Frame (Fluxo)</th>
+                    <th>Conformidade (%)</th>
+                    <th>Conformes / Total</th>
+                    <th>Críticos</th>
+                    <th>Alertas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${listaFrames.map(st => {
+                    const cls = st.exatidao >= 100 ? 'acc-good' : (st.exatidao >= 70 ? 'acc-mid' : 'acc-bad');
+                    return `
+                      <tr>
+                        <td class="frame-name-cell">${escapeHtml(st.nome)}</td>
+                        <td>
+                          <div class="acc-cell-inner">
+                            <div class="acc-bar-track"><div class="acc-bar-fill ${cls}" style="width:${st.exatidao.toFixed(1)}%"></div></div>
+                            <span class="acc-pct-badge ${cls}">${formatarPercentual(st.exatidao)}</span>
+                          </div>
+                        </td>
+                        <td><strong>${st.corretos} / ${st.total}</strong></td>
+                        <td style="color:#b71c1c; font-weight:700;">${st.criticos}</td>
+                        <td style="color:#8d5800; font-weight:700;">${st.alertas}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        alertasContainer.appendChild(detailsFrames);
+      }
+
+      // Renderiza Tabela Comparativa + Caixinhas Lado a Lado
+      renderizarTabelaECaixinhas();
+      atualizarModoVisualizacaoUI();
+      aplicarFiltros();
+    }
+
+    function renderizarTabelaECaixinhas() {
+      tabelasContainer.innerHTML = '';
+
+      // 1) TABELA COMPARATIVA
+      const wrapper = document.createElement('div');
+      wrapper.className = 'tabela-planilha-container';
+      wrapper.id = 'wrapperTabela';
+
+      const tabela = document.createElement('table');
+      tabela.className = 'tabela-planilha';
+      tabela.id = 'tabelaDados';
+
+      const thead = document.createElement('thead');
+      const trHead = document.createElement('tr');
+      const headers = ['#', 'Status', 'XML (ActionID / Caption)'].concat(CAMPOS.map(c => c.nome));
+      headers.forEach((h, i) => {
+        const th = document.createElement('th');
+        th.textContent = h;
+        if (i === 0) th.className = 'th-sticky-left';
+        trHead.appendChild(th);
+      });
+      thead.appendChild(trHead);
+      tabela.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+
+      resultadosAtuais.forEach((res, idx) => {
+        const tr = document.createElement('tr');
+        tr.dataset.rowIndex = idx;
+        tr.dataset.status = res.rowStatus;
+        tr.dataset.tipo = res.tipo;
+        tr.className = res.rowStatus === 'error' ? 'tr-error' : (res.rowStatus === 'warning' ? 'tr-warning' : 'tr-ok');
+
+        // Coluna #
+        const tdNum = document.createElement('td');
+        tdNum.className = 'td-sticky-left';
+        tdNum.style.fontWeight = '700';
+        tdNum.style.textAlign = 'center';
+        tdNum.textContent = String(idx + 1);
+        tr.appendChild(tdNum);
+
+        // Coluna Status
+        const tdStatus = document.createElement('td');
+        const chipCls = res.rowStatus === 'error' ? 'status-chip--err' : (res.rowStatus === 'warning' ? 'status-chip--warn' : 'status-chip--ok');
+        tdStatus.innerHTML = `<span class="status-chip ${chipCls}">${escapeHtml(res.statusLabel)}</span>`;
+        tr.appendChild(tdStatus);
+
+        // Coluna Localização XML
+        const tdLoc = document.createElement('td');
+        tdLoc.innerHTML = `
+          <div class="xml-loc-badge">
+            <strong>ActionID: ${escapeHtml(res.actionId)}</strong>
+            <small>${escapeHtml(res.caption)}</small>
+          </div>
+        `;
+        tr.appendChild(tdLoc);
+
+        // Colunas dos 11 parâmetros (Miro vs XML)
+        CAMPOS.forEach(c => {
+          const td = document.createElement('td');
+          const cell = res.cellResults[c.key] || { miro: '', xml: '', status: 'ok', note: '' };
+
+          if (cell.status === 'error') td.classList.add('cell-error');
+          else if (cell.status === 'warning') td.classList.add('cell-warning');
+          else if (cell.note && cell.note.startsWith('OK (')) td.classList.add('cell-ok-bracket');
+
+          const mDisplay = cell.miro || '—';
+          const xDisplay = cell.xml || '—';
+          const iguais = mDisplay === xDisplay && cell.status === 'ok';
+
+          let html = '<div class="diff-stack">';
+          if (iguais) {
+            html += `<div class="diff-line"><span>${escapeHtml(xDisplay)}</span></div>`;
+          } else {
+            html += `<div class="diff-line"><span class="diff-tag diff-tag--miro">Miro</span><span>${escapeHtml(mDisplay)}</span></div>`;
+            html += `<div class="diff-line"><span class="diff-tag diff-tag--xml">XML</span><span>${escapeHtml(xDisplay)}</span></div>`;
+          }
+          if (cell.note) {
+            const badgeCls = cell.status === 'ok' ? 'badge-rule-ok' : 'badge-rule-hint';
+            html += `<span class="${badgeCls}">${escapeHtml(cell.note)}</span>`;
+          }
+          html += '</div>';
+
+          td.innerHTML = html;
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      tabela.appendChild(tbody);
+      wrapper.appendChild(tabela);
+      tabelasContainer.appendChild(wrapper);
+
+      // 2) CAIXINHAS LADO A LADO
+      const outputDiv = document.createElement('div');
+      outputDiv.id = 'output';
+      outputDiv.className = 'cards-grid hidden';
+
+      outputDiv.innerHTML = resultadosAtuais.map((res, idx) => {
+        const cardCls = res.rowStatus === 'error' ? 'card-error' : (res.rowStatus === 'warning' ? 'card-warning' : '');
+        const chipCls = res.rowStatus === 'error' ? 'status-chip--err' : (res.rowStatus === 'warning' ? 'status-chip--warn' : 'status-chip--ok');
+
+        const linhasHtml = CAMPOS.map(c => {
+          const cell = res.cellResults[c.key] || { miro: '', xml: '', status: 'ok', note: '' };
+          const rowCls = cell.status === 'error' ? 'row-err' : (cell.status === 'warning' ? 'row-warn' : '');
+          return `
+            <tr class="${rowCls}">
+              <td><strong>${escapeHtml(c.nome)}</strong></td>
+              <td>${escapeHtml(cell.miro || '—')}</td>
+              <td>${escapeHtml(cell.xml || '—')}${cell.note ? ` <small>(${escapeHtml(cell.note)})</small>` : ''}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="card ${cardCls}" data-card-index="${idx}">
+            <div class="card-header-top">
+              <span class="card-badge">Ponto ${escapeHtml(res.ponto)} • ActionID ${escapeHtml(res.actionId)}</span>
+              <span class="status-chip ${chipCls}">${escapeHtml(res.statusLabel)}</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--muted);">Caption XML: <strong>${escapeHtml(res.caption)}</strong></div>
+            <table class="card-compare-table">
+              <thead>
+                <tr>
+                  <th>Campo</th>
+                  <th>Documentação Miro</th>
+                  <th>Código Fonte XML</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${linhasHtml}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }).join('');
+
+      tabelasContainer.appendChild(outputDiv);
+    }
+
+    function selecionarFiltroStatus(novoStatus) {
+      statusFilterAtivo = novoStatus;
+      document.querySelectorAll('.status-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.status === novoStatus);
+      });
+      aplicarFiltros();
+    }
+
+    function aplicarFiltros() {
+      const tabela = document.getElementById('tabelaDados');
+      if (!tabela) return;
+
+      const termos = filtroInput.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      const linhas = tabela.querySelectorAll('tbody tr');
+      let visiveis = 0;
+
+      linhas.forEach((tr, idx) => {
+        const res = resultadosAtuais[idx];
+        const textoLinha = tr.textContent.toLowerCase();
+        const atendeTexto = termos.length === 0 || termos.every(t => textoLinha.includes(t));
+
+        let atendeStatus = true;
+        if (statusFilterAtivo === 'issues')      atendeStatus = (res.rowStatus === 'error' || res.rowStatus === 'warning');
+        if (statusFilterAtivo === 'missing_xml') atendeStatus = (res.tipo === 'missing_xml');
+        if (statusFilterAtivo === 'field_error') atendeStatus = (res.tipo === 'field_error');
+        if (statusFilterAtivo === 'extra_xml')   atendeStatus = (res.tipo === 'extra_xml');
+        if (statusFilterAtivo === 'ok')          atendeStatus = (res.rowStatus === 'ok');
+
+        const mostrar = atendeTexto && atendeStatus;
+        tr.classList.toggle('linha-oculta', !mostrar);
+
+        const card = document.querySelector(`#output .card[data-card-index="${idx}"]`);
+        if (card) card.classList.toggle('linha-oculta', !mostrar);
+
+        if (mostrar) visiveis++;
+      });
+
+      contadorBadge.textContent = `Visíveis: ${visiveis} / Total: ${resultadosAtuais.length}`;
+    }
+
+    function atualizarModoVisualizacaoUI() {
+      const wrapperTabela = document.getElementById('wrapperTabela');
+      const outputCards   = document.getElementById('output');
+      btnViewLinhas.classList.toggle('active', modoVisualizacao === 'linhas');
+      btnViewCaixinhas.classList.toggle('active', modoVisualizacao === 'caixinhas');
+      if (wrapperTabela) wrapperTabela.classList.toggle('hidden', modoVisualizacao !== 'linhas');
+      if (outputCards) outputCards.classList.toggle('hidden', modoVisualizacao !== 'caixinhas');
+    }
+
+    /* =========================================================
+       7) EVENTOS DE UPLOAD (XML E PDF) E BOTÕES
+       ========================================================= */
+    const xmlDropzone  = document.getElementById('xmlDropzone');
+    const xmlFileInput = document.getElementById('xmlFileInput');
+    const pdfDropzone  = document.getElementById('pdfDropzone');
+    const pdfFileInput = document.getElementById('pdfFileInput');
+
+    async function carregarArquivoXml(file) {
+      if (!file) return;
+      try {
+        const texto = await file.text();
+        xmlCarregado = parseXmlCodigoFonte(texto, file.name);
+
+        const pill = document.getElementById('xmlStatusPill');
+        pill.textContent = `✓ ${file.name}`;
+        pill.classList.add('loaded');
+
+        document.getElementById('xmlMetaName').textContent = `${xmlCarregado.scriptName} (${file.name})`;
+        document.getElementById('xmlMetaPath').textContent = xmlCarregado.implPath;
+        document.getElementById('xmlMetaActions').textContent = `${xmlCarregado.totalActions} ação(ões)`;
+        document.getElementById('xmlMetaTags').textContent = `${xmlCarregado.tags.length} ponto(s) + ${xmlCarregado.auxActions.length} auxiliar(es)`;
+
+        const varsKeys = Object.keys(xmlCarregado.snippetVars);
+        document.getElementById('xmlMetaSnippetVars').textContent = varsKeys.length
+          ? varsKeys.map(k => `${k} (${xmlCarregado.snippetVars[k].size}x)`).join(', ')
+          : 'Nenhuma';
+
+        document.getElementById('xmlSummaryBox').classList.remove('hidden');
+        executarValidacao();
+      } catch (err) {
+        alert('Erro ao ler arquivo XML: ' + err.message);
+      }
+    }
+
+    async function carregarArquivoPdf(file) {
+      if (!file) return;
+      const titleEl = document.getElementById('pdfDropTitle');
+      const subEl   = document.getElementById('pdfDropSub');
+      titleEl.textContent = `⏳ Lendo PDF: ${file.name}...`;
+      subEl.textContent   = 'Extraindo pontos de tagueamento das páginas...';
+
+      try {
+        const textoExtraido = await extrairTextoDePdf(file);
+        inputText.value = textoExtraido;
+        const blocos = extrairBlocosMiro(textoExtraido);
+
+        titleEl.textContent = `✓ PDF carregado: ${file.name}`;
+        subEl.textContent   = `${blocos.length} ponto(s) estruturado(s) extraído(s) para validação`;
+        executarValidacao();
+      } catch (err) {
+        titleEl.textContent = 'Subir PDF do Frame / Menu (opcional)';
+        subEl.textContent   = 'Falha ao ler PDF. Tente novamente ou cole o texto abaixo.';
+        alert('Erro ao ler PDF: ' + err.message);
+      }
+    }
+
+    function configurarDropzone(dropzoneEl, fileInputEl, onFile) {
+      dropzoneEl.addEventListener('click', () => fileInputEl.click());
+      dropzoneEl.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInputEl.click();
+        }
+      });
+      dropzoneEl.addEventListener('dragover', e => {
+        e.preventDefault();
+        dropzoneEl.classList.add('dragover');
+      });
+      dropzoneEl.addEventListener('dragleave', () => dropzoneEl.classList.remove('dragover'));
+      dropzoneEl.addEventListener('drop', e => {
+        e.preventDefault();
+        dropzoneEl.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          onFile(e.dataTransfer.files[0]);
+        }
+      });
+      fileInputEl.addEventListener('change', () => {
+        if (fileInputEl.files && fileInputEl.files[0]) {
+          onFile(fileInputEl.files[0]);
+        }
+      });
+    }
+
+    configurarDropzone(xmlDropzone, xmlFileInput, carregarArquivoXml);
+    configurarDropzone(pdfDropzone, pdfFileInput, carregarArquivoPdf);
+
+    // Regras & Overrides listeners
+    function atualizarBadgeRegras() {
+      const todos = document.querySelectorAll('.val-checkbox');
+      const marcados = Array.from(todos).filter(c => c.checked).length;
+      document.getElementById('activeValidatorsBadge').textContent = `${marcados} de ${todos.length} ativos`;
+    }
+
+    document.querySelectorAll('.val-checkbox').forEach(chk => {
+      chk.addEventListener('change', () => {
+        atualizarBadgeRegras();
+        executarValidacao();
+      });
+    });
+
+    document.getElementById('btnMarcarTodosVal').addEventListener('click', () => {
+      document.querySelectorAll('.val-checkbox').forEach(c => c.checked = true);
+      atualizarBadgeRegras();
+      executarValidacao();
+    });
+
+    document.getElementById('btnDesmarcarTodosVal').addEventListener('click', () => {
+      document.querySelectorAll('.val-checkbox').forEach(c => c.checked = false);
+      atualizarBadgeRegras();
+      executarValidacao();
+    });
+
+    document.querySelectorAll('#overridesDropdown input').forEach(inp => {
+      inp.addEventListener('input', executarValidacao);
+    });
+
+    let timerInput = null;
+    inputText.addEventListener('input', () => {
+      clearTimeout(timerInput);
+      timerInput = setTimeout(executarValidacao, 400);
+    });
+
+    document.getElementById('btnValidar').addEventListener('click', executarValidacao);
+
+    document.getElementById('btnLimpar').addEventListener('click', () => {
+      xmlCarregado = null;
+      xmlFileInput.value = '';
+      pdfFileInput.value = '';
+      inputText.value = '';
+      filtroInput.value = '';
+      resultadosAtuais = [];
+      ultimoResumoAuditoria = null;
+      statusFilterAtivo = 'all';
+
+      document.getElementById('xmlStatusPill').textContent = 'Aguardando .XML';
+      document.getElementById('xmlStatusPill').classList.remove('loaded');
+      document.getElementById('xmlSummaryBox').classList.add('hidden');
+      document.getElementById('miroStatusPill').textContent = '0 ponto(s) lido(s)';
+      document.getElementById('miroStatusPill').classList.remove('loaded');
+      document.getElementById('pdfDropTitle').textContent = 'Subir PDF do Frame / Menu (opcional)';
+      document.getElementById('pdfDropSub').textContent = 'Clique ou arraste o .PDF exportado do Miro para extrair os pontos automaticamente';
+
+      document.querySelectorAll('#overridesDropdown input').forEach(i => i.value = '');
+      lerOverrides();
+
+      dashboardKpiGrid.innerHTML = '';
+      dashboardKpiGrid.classList.add('hidden');
+      alertasContainer.innerHTML = '';
+      tabelasContainer.innerHTML = '';
+      stickyBar.classList.add('hidden');
+    });
+
+    filtroInput.addEventListener('input', aplicarFiltros);
+    document.querySelectorAll('.status-pill').forEach(btn => {
+      btn.addEventListener('click', () => selecionarFiltroStatus(btn.dataset.status));
+    });
+
+    btnViewLinhas.addEventListener('click', () => {
+      modoVisualizacao = 'linhas';
+      atualizarModoVisualizacaoUI();
+    });
+
+    btnViewCaixinhas.addEventListener('click', () => {
+      modoVisualizacao = 'caixinhas';
+      atualizarModoVisualizacaoUI();
+    });
+
+    /* =========================================================
+       8) EXPORTAÇÕES (COPIAR RELATÓRIO, EXCEL E PDF AUDITORIA)
+       ========================================================= */
+    document.getElementById('btnCopiarResumo').addEventListener('click', function () {
+      if (!resultadosAtuais.length) return;
+      const linhas = [
+        `AUDITORIA MIRO x CÓDIGO FONTE (${xmlCarregado ? xmlCarregado.fileName : ''})`,
+        `Conformidade: ${formatarPercentual(ultimoResumoAuditoria.exatidao)} (${ultimoResumoAuditoria.totalConformes}/${ultimoResumoAuditoria.total})`,
+        '------------------------------------------------------------'
+      ];
+
+      resultadosAtuais.forEach((r, idx) => {
+        const diffs = CAMPOS
+          .filter(c => r.cellResults[c.key] && r.cellResults[c.key].status !== 'ok')
+          .map(c => `${c.nome}: Miro="${r.cellResults[c.key].miro}" vs XML="${r.cellResults[c.key].xml}" [${r.cellResults[c.key].note}]`);
+
+        linhas.push(
+          `#${idx + 1} | Ponto ${r.ponto} | ActionID ${r.actionId} (${r.caption}) | ${r.statusLabel}` +
+          (diffs.length ? `\n   -> ${diffs.join(' ; ')}` : '')
+        );
+      });
+
+      navigator.clipboard.writeText(linhas.join('\n')).then(() => {
+        const old = this.textContent;
+        this.textContent = '✓ Relatório Copiado!';
+        setTimeout(() => { this.textContent = old; }, 2000);
+      });
+    });
+
+    document.getElementById('btnExcel').addEventListener('click', function () {
+      if (!resultadosAtuais.length || !window.XLSX) return;
+      const header = ['#', 'Status', 'ActionID', 'Caption XML'].concat(
+        CAMPOS.flatMap(c => [`${c.nome} (Miro)`, `${c.nome} (XML)`, `${c.nome} (Obs)`])
+      );
+      const aoa = [header];
+
+      resultadosAtuais.forEach((r, idx) => {
+        const row = [idx + 1, r.statusLabel, r.actionId, r.caption];
+        CAMPOS.forEach(c => {
+          const cell = r.cellResults[c.key] || { miro: '', xml: '', note: '' };
+          row.push(cell.miro, cell.xml, cell.note);
+        });
+        aoa.push(row);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Validacao_Miro_XML');
+      XLSX.writeFile(wb, `Auditoria_Miro_vs_XML_${Date.now()}.xlsx`);
+    });
+
+    document.getElementById('btnPdfDashboard').addEventListener('click', function () {
+      if (!resultadosAtuais.length || !window.jspdf || !window.jspdf.jsPDF) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const dataHora = new Date().toLocaleString('pt-BR');
+
+      doc.setFillColor(0, 70, 166);
+      doc.rect(0, 0, doc.internal.pageSize.getWidth(), 16, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.setTextColor(255, 255, 255);
+      doc.text('Relatório de Validação: Documentação Miro x Código Fonte (.XML)', 10, 7.5);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text(
+        `Script XML: ${xmlCarregado ? xmlCarregado.fileName : '—'}  •  Conformidade: ${formatarPercentual(ultimoResumoAuditoria.exatidao)} (${ultimoResumoAuditoria.totalConformes}/${ultimoResumoAuditoria.total})  •  Gerado em: ${dataHora}`,
+        10,
+        13
+      );
+
+      const head = [['#', 'Status', 'ActionID / Caption'].concat(CAMPOS.map(c => c.nome))];
+      const body = [];
+      const meta = [];
+
+      resultadosAtuais.forEach((r, idx) => {
+        const row = [String(idx + 1), r.statusLabel.replace(/^[^\wÀ-ú]+\s*/, ''), `ID ${r.actionId}\n${r.caption}`];
+        const cellLevels = [null, null, null];
+
+        CAMPOS.forEach(c => {
+          const cell = r.cellResults[c.key] || { miro: '', xml: '', status: 'ok', note: '' };
+          cellLevels.push(cell.status);
+          if (cell.miro === cell.xml && cell.status === 'ok') {
+            row.push(cell.xml || '—');
+          } else {
+            row.push(`M: ${cell.miro || '—'}\nX: ${cell.xml || '—'}${cell.note ? `\n[${cell.note}]` : ''}`);
+          }
+        });
+
+        body.push(row);
+        meta.push({ rowStatus: r.rowStatus, cellLevels });
+      });
+
+      doc.autoTable({
+        head,
+        body,
+        startY: 20,
+        margin: { left: 5, right: 5, bottom: 10 },
+        styles: {
+          font: 'courier',
+          fontSize: 5.5,
+          cellPadding: 1.3,
+          overflow: 'linebreak',
+          lineColor: [215, 222, 230],
+          lineWidth: 0.14
+        },
+        headStyles: {
+          font: 'helvetica',
+          fontStyle: 'bold',
+          fillColor: [0, 70, 166],
+          textColor: [255, 255, 255],
+          fontSize: 6.0
+        },
+        columnStyles: {
+          0: { cellWidth: 6, halign: 'center' },
+          1: { cellWidth: 16 },
+          2: { cellWidth: 18 },
+          3: { cellWidth: 22 },
+          4: { cellWidth: 32 },
+          5: { cellWidth: 26 },
+          6: { cellWidth: 25 },
+          7: { cellWidth: 12 },
+          8: { cellWidth: 12 },
+          9: { cellWidth: 24 },
+          10: { cellWidth: 16 },
+          11: { cellWidth: 18 },
+          12: { cellWidth: 30 },
+          13: { cellWidth: 16 }
+        },
+        didParseCell: function (data) {
+          if (data.section === 'body') {
+            const m = meta[data.row.index];
+            if (!m) return;
+            const lvl = m.cellLevels[data.column.index];
+            if (lvl === 'error') {
+              data.cell.styles.fillColor = [239, 68, 68];
+              data.cell.styles.textColor = [255, 255, 255];
+              data.cell.styles.fontStyle = 'bold';
+            } else if (lvl === 'warning') {
+              data.cell.styles.fillColor = [245, 158, 11];
+              data.cell.styles.textColor = [255, 255, 255];
+              data.cell.styles.fontStyle = 'bold';
+            }
+          }
+        }
+      });
+
+      doc.save(`Auditoria_Miro_vs_XML_${Date.now()}.pdf`);
+    });
+  });
+  </script>
+</body>
+</html>Deveria ser vazio
