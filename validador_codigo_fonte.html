@@ -305,6 +305,11 @@
       transition: all 0.25s;
     }
 
+    .validators-dropdown--alert {
+      background: rgba(245, 158, 11, 0.06);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
     .validators-summary {
       list-style: none;
       padding: 12px 16px;
@@ -317,6 +322,10 @@
       font-size: 0.9rem;
       color: #0046A6;
       user-select: none;
+    }
+
+    .validators-dropdown--alert > .validators-summary {
+      color: #8d5800;
     }
 
     .validators-summary::-webkit-details-marker {
@@ -341,6 +350,10 @@
       color: #0046A6;
     }
 
+    .validators-dropdown--alert > .validators-summary .validators-summary-left::before {
+      color: #8d5800;
+    }
+
     details.validators-dropdown[open] > .validators-summary .validators-summary-left::before {
       transform: rotate(90deg);
     }
@@ -353,6 +366,12 @@
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 700;
+    }
+
+    .validators-badge--warn {
+      background: rgba(245, 158, 11, 0.18);
+      color: #8d5800;
+      border-color: rgba(245, 158, 11, 0.45);
     }
 
     .validators-body {
@@ -422,6 +441,80 @@
     .btn-mini-link:hover {
       background: rgba(0, 70, 166, 0.08);
       transform: none;
+    }
+
+    /* ===================== CHECKLIST SUSPENSO POR PONTO (CAPTION SP x PONTO) ===================== */
+    .caption-checklist-body {
+      padding: 12px 16px 16px;
+      border-top: 1px solid rgba(245, 158, 11, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .caption-checklist-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .caption-checklist-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 0.81rem;
+    }
+
+    .caption-checklist-item label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .caption-checklist-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: #d97706;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .caption-checklist-item.checked-item {
+      opacity: 0.65;
+      background: rgba(0, 168, 89, 0.06);
+      border-color: rgba(0, 168, 89, 0.3);
+    }
+
+    .caption-meta-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.76rem;
+    }
+
+    .caption-pill {
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(0, 70, 166, 0.08);
+      color: #0046A6;
+      font-weight: 700;
+    }
+
+    .caption-pill--warn {
+      background: rgba(245, 158, 11, 0.2);
+      color: #8d5800;
     }
 
     /* ===================== GRID DE ENTRADAS: XML + MIRO/PDF + SOBRESCRITA ===================== */
@@ -608,7 +701,7 @@
     /* Grade de Sobrescrita Global */
     .inputs-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
       gap: 10px;
       padding: 14px 16px 16px;
       border-top: 1px solid rgba(0, 70, 166, 0.1);
@@ -620,6 +713,16 @@
       gap: 4px;
     }
 
+    .input-group--wide {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 680px) {
+      .input-group--wide {
+        grid-column: span 1;
+      }
+    }
+
     .input-group label {
       font-weight: 600;
       color: #0046A6;
@@ -627,6 +730,12 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .input-group small.field-hint {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.25;
     }
 
     input[type="text"] {
@@ -673,9 +782,15 @@
       font-family: inherit;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       transform: translateY(-2px);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
     }
 
     .btn-primary {
@@ -690,7 +805,7 @@
       box-shadow: none;
     }
 
-    .btn-clear:hover {
+    .btn-clear:hover:not(:disabled) {
       background: rgba(179, 38, 30, 0.08);
       border-color: rgba(179, 38, 30, 0.5);
     }
@@ -704,6 +819,7 @@
     }
 
     .btn-copy-action   { background: linear-gradient(135deg, #00A859 0%, #008E4A 100%); }
+    .btn-xml-export    { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); }
     .btn-excel         { background: linear-gradient(135deg, #107c41 0%, #185c37 100%); }
     .btn-pdf-dashboard { background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%); }
 
@@ -1300,6 +1416,12 @@
       border-color: rgba(255, 255, 255, 0.08);
     }
 
+    body.dark-mode .caption-checklist-item {
+      background: rgba(22, 28, 36, 0.92);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #e0e0e0;
+    }
+
     body.dark-mode .dropzone,
     body.dark-mode .xml-summary-box,
     body.dark-mode textarea,
@@ -1315,7 +1437,7 @@
     body.dark-mode .kpi-card--verde { --kpi-accent: #4ade80; --kpi-bg: rgba(20, 42, 32, 0.92); }
     body.dark-mode .kpi-card--vermelho { --kpi-accent: #f87171; --kpi-bg: rgba(48, 22, 26, 0.92); }
     body.dark-mode .kpi-card--amarelo { --kpi-accent: #fbbf24; --kpi-bg: rgba(48, 38, 20, 0.92); }
-    body.dark-mode .kpi-label, body.dark-mode .kpi-sub, body.dark-mode .dropzone-sub { color: #a8b3bf; }
+    body.dark-mode .kpi-label, body.dark-mode .kpi-sub, body.dark-mode .dropzone-sub, body.dark-mode .input-group small.field-hint { color: #a8b3bf; }
 
     body.dark-mode .val-check-item { color: #d1d5db; }
     body.dark-mode .btn-clear { background: rgba(255, 255, 255, 0.05); color: #ff8f8a; }
@@ -1436,8 +1558,8 @@
           <label class="val-check-item">
             <input type="checkbox" class="val-checkbox" id="chkRuleCaptionPonto" checked>
             <div>
-              <strong>Coerência Caption XML vs Ponto (Alerta 🟡)</strong>
-              <small>Alerta se o <code><Caption></code> do XML mencionar um número de ponto diferente do parâmetro <code>Ponto</code> (ex.: <code>SP 11070</code> com ponto <code>11170</code>).</small>
+              <strong>Padrão Caption XML: <code>SP <Ponto></code> (Alerta 🟡)</strong>
+              <small>Avisa quando o <code><Caption></code> do XML não segue exatamente <code>SP <Ponto></code> (ex.: ponto <code>11154</code> exige <code>SP 11154</code>; <code>SP 11153</code> gera alerta).</small>
             </div>
           </label>
 
@@ -1543,17 +1665,22 @@ Timestamp: [Time_Stamp]"></textarea>
         </div>
       </div>
 
-      <!-- Painel Expansível: Sobrescrita Global (para quando o dev usou sobrescrita ao transpor) -->
-      <details class="validators-dropdown" id="overridesDropdown">
+      <!-- Painel Expansível: Sobrescrita Global -->
+      <details class="validators-dropdown" id="overridesDropdown" open>
         <summary class="validators-summary">
           <span class="validators-summary-left">
-            <span>✏️ Sobrescrever Valores Globais (Caso tenha usado sobrescrita ao transpor para o código)</span>
-            <span style="font-weight:400; font-size:0.8rem; color:var(--muted)">(opcional — ex.: Fluxo ou Produto global)</span>
+            <span>✏️ Sobrescrever Valores Globais / Caminho do Script de Marcação de Ponto</span>
+            <span style="font-weight:400; font-size:0.8rem; color:var(--muted)">(padrão na exportação XML: <code>{global:modulo_tagueamento_path}</code>)</span>
           </span>
-          <span class="validators-badge" id="overridesBadge">Nenhuma sobrescrita</span>
+          <span class="validators-badge" id="overridesBadge">Padrão: {global:modulo_tagueamento_path}</span>
         </summary>
 
         <div class="inputs-grid">
+          <div class="input-group input-group--wide">
+            <label for="ov_script_marca_ponto">Caminho do Script de Marcação de Ponto (Exportação XML):</label>
+            <input type="text" id="ov_script_marca_ponto" placeholder="{global:modulo_tagueamento_path}">
+            <small class="field-hint">Se vazio, usa <code>{global:modulo_tagueamento_path}</code> em todos os SPs ao exportar o XML (substituindo ex.: <code>~\{global:marcaPonto}</code>).</small>
+          </div>
           <div class="input-group">
             <label for="ov_event_name">event_name:</label>
             <input type="text" id="ov_event_name" placeholder="Opcional">
@@ -1607,6 +1734,7 @@ Timestamp: [Time_Stamp]"></textarea>
 
       <div class="button-group">
         <button class="btn-primary" type="button" id="btnValidar">🚀 Validar Miro x Código Fonte (.XML)</button>
+        <button class="btn-acao-tabela btn-xml-export" type="button" id="btnExportarXmlTopo" disabled title="Carregue um arquivo .XML primeiro para exportar">💾 Exportar XML (Novo Script SPs)</button>
         <button class="btn-clear" type="button" id="btnLimpar">🗑️ Limpar Tudo</button>
       </div>
     </div>
@@ -1623,6 +1751,9 @@ Timestamp: [Time_Stamp]"></textarea>
 
         <!-- KPIs -->
         <div id="dashboardKpiGrid" class="dashboard-kpi-grid hidden"></div>
+
+        <!-- Checklist Suspenso Apartado do Ponto (Expande caso tenha divergência de Caption SP x Ponto) -->
+        <div id="captionChecklistContainer"></div>
 
         <!-- Alertas e Resumo por Frame -->
         <div id="alertasContainer"></div>
@@ -1652,6 +1783,7 @@ Timestamp: [Time_Stamp]"></textarea>
               <button type="button" class="btn-view-mode" id="btnViewCaixinhas">🗂️ Caixinhas Lado a Lado</button>
             </div>
 
+            <button class="btn-acao-tabela btn-xml-export" type="button" id="btnExportarXml">💾 Exportar XML</button>
             <button class="btn-acao-tabela btn-copy-action" type="button" id="btnCopiarResumo">📋 Copiar Relatório</button>
             <button class="btn-acao-tabela btn-excel" type="button" id="btnExcel">📊 Excel</button>
             <button class="btn-acao-tabela btn-pdf-dashboard" type="button" id="btnPdfDashboard">📑 PDF Auditoria</button>
@@ -1667,33 +1799,37 @@ Timestamp: [Time_Stamp]"></textarea>
   document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
-    /* =========================================================
-       1) CONFIGURAÇÃO PDF.JS & TEMA CLARO / ESCURO
-       ========================================================= */
-    if (window.pdfjsLib) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
+    const DEFAULT_SCRIPT_MARCA_PONTO = '{global:modulo_tagueamento_path}';
 
+    /* =========================================================
+       1) TEMA CLARO / ESCURO & CONFIGURAÇÃO PDF.JS
+       ========================================================= */
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon   = document.getElementById('themeIcon');
     const themeText   = document.getElementById('themeText');
 
     function aplicarTema(escuro) {
       document.body.classList.toggle('dark-mode', escuro);
-      themeIcon.textContent = escuro ? '☀️' : '🌙';
-      themeText.textContent = escuro ? 'Claro' : 'Escuro';
+      if (themeIcon) themeIcon.textContent = escuro ? '☀️' : '🌙';
+      if (themeText) themeText.textContent = escuro ? 'Claro' : 'Escuro';
     }
 
     let temaSalvo = 'light';
     try { temaSalvo = localStorage.getItem('theme') || 'light'; } catch (e) {}
     aplicarTema(temaSalvo === 'dark');
 
-    themeToggle.addEventListener('click', function () {
-      const escuro = !document.body.classList.contains('dark-mode');
-      try { localStorage.setItem('theme', escuro ? 'dark' : 'light'); } catch (e) {}
-      aplicarTema(escuro);
-    });
+    if (themeToggle) {
+      themeToggle.addEventListener('click', function () {
+        const escuro = !document.body.classList.contains('dark-mode');
+        try { localStorage.setItem('theme', escuro ? 'dark' : 'light'); } catch (e) {}
+        aplicarTema(escuro);
+      });
+    }
+
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
 
     /* =========================================================
        2) DEFINIÇÃO DOS CAMPOS & PARSER ANTI-LIXO DO MIRO
@@ -1786,9 +1922,9 @@ Timestamp: [Time_Stamp]"></textarea>
 
     const ALIASES = (function () {
       const lista = [];
-      CAMPOS.concat([CAMPO_TIMESTAMP]).forEach(campo => {
+      CAMPOS.concat([CAMPO_TIMESTAMP]).forEach(function (campo) {
         const apelidos = new Set([].concat(campo.aliases, [campo.key, campo.nome]));
-        apelidos.forEach(apelido => {
+        apelidos.forEach(function (apelido) {
           if (!apelido) return;
           lista.push({
             alias: String(apelido).toLowerCase(),
@@ -1797,7 +1933,7 @@ Timestamp: [Time_Stamp]"></textarea>
           });
         });
       });
-      lista.sort((a, b) => b.alias.length - a.alias.length);
+      lista.sort(function (a, b) { return b.alias.length - a.alias.length; });
       return lista;
     })();
 
@@ -1843,7 +1979,7 @@ Timestamp: [Time_Stamp]"></textarea>
     }
 
     function blocoEstruturaValida(bloco) {
-      const chaves = Object.keys(bloco).filter(k => !k.startsWith('_'));
+      const chaves = Object.keys(bloco).filter(function (k) { return !k.startsWith('_'); });
       if (!bloco.event_name || chaves.length < 4) return false;
       return Boolean(bloco.ponto || bloco.fluxo || bloco.range || bloco.timestamp);
     }
@@ -1907,9 +2043,33 @@ Timestamp: [Time_Stamp]"></textarea>
     }
 
     /* =========================================================
-       3) PARSER DO CÓDIGO FONTE XML (.XML)
+       3) PARSER E ATUALIZAÇÃO DO CÓDIGO FONTE XML (.XML)
        ========================================================= */
-    let xmlCarregado = null; // { fileName, scriptName, implPath, totalActions, tags, auxActions, snippetVars }
+    let xmlCarregado = null;
+
+    function ehActionMarcaPontoOuSp(subPath, caption, params, indicador) {
+      const s = String(subPath || '').toLowerCase();
+      const c = String(caption || '').toLowerCase();
+      const ind = String(indicador || '').toLowerCase();
+
+      const matchPath =
+        s.includes('marcaponto') ||
+        s.includes('marca_ponto') ||
+        s.includes('mark_script') ||
+        s.includes('markscript') ||
+        s.includes('pathtagueamento') ||
+        s.includes('tagueamento') ||
+        s.includes('modulo_tagueamento');
+
+      const matchSpCaption = /^sp\s*\d+/i.test(caption || '') && params.length >= 1;
+      const ehOnRelease =
+        ind.includes('statusonrelease') ||
+        ind.includes('abandono') ||
+        c.includes('onrelease') ||
+        c.includes('salva ponto');
+
+      return (matchPath || matchSpCaption) && !ehOnRelease;
+    }
 
     function parseXmlCodigoFonte(xmlText, fileName) {
       const parser = new DOMParser();
@@ -1926,12 +2086,13 @@ Timestamp: [Time_Stamp]"></textarea>
 
       const actionNodes = Array.from(xmlDoc.querySelectorAll('Actions > ActionStruct'));
 
-      // Detecta atribuições em SNIPPET (ex: ASSIGN ponto_saudacao = 10501)
       const snippetVars = {};
-      actionNodes.forEach(node => {
-        const actionType = (node.querySelector('Action')?.textContent || '').trim().toUpperCase();
+      actionNodes.forEach(function (node) {
+        const actionEl = node.querySelector('Action');
+        const actionType = (actionEl ? actionEl.textContent : '').trim().toUpperCase();
         if (actionType !== 'SNIPPET') return;
-        const code = node.querySelector('Parameters > string')?.textContent || '';
+        const strEl = node.querySelector('Parameters > string');
+        const code = strEl ? strEl.textContent : '';
         const regexAssign = /\bASSIGN\s+([a-zA-Z0-9_:]+)\s*=\s*("[^"]*"|'[^']*'|\d+)/gi;
         let m;
         while ((m = regexAssign.exec(code)) !== null) {
@@ -1945,36 +2106,32 @@ Timestamp: [Time_Stamp]"></textarea>
       const tags = [];
       const auxActions = [];
 
-      actionNodes.forEach(node => {
-        const actionType = (node.querySelector('Action')?.textContent || '').trim().toUpperCase();
+      actionNodes.forEach(function (node) {
+        const actionEl = node.querySelector('Action');
+        const actionType = (actionEl ? actionEl.textContent : '').trim().toUpperCase();
         if (actionType !== 'RUNSUB') return;
 
-        const actionId = (node.querySelector('ActionID')?.textContent || '').trim();
-        const caption = (node.querySelector('Caption')?.textContent || '').trim();
+        const idEl = node.querySelector('ActionID');
+        const capEl = node.querySelector('Caption');
+        const actionId = (idEl ? idEl.textContent : '').trim();
+        const caption = (capEl ? capEl.textContent : '').trim();
         const paramNodes = Array.from(node.querySelectorAll('Parameters > string'));
-        const params = paramNodes.map(p => (p.textContent || '').trim());
+        const params = paramNodes.map(function (p) { return (p.textContent || '').trim(); });
 
-        const subPath = (params[0] || '').toLowerCase();
-        const ehMarkScript =
-          subPath.includes('marcaponto') ||
-          subPath.includes('marca_ponto') ||
-          subPath.includes('mark_script') ||
-          subPath.includes('markscript') ||
-          subPath.includes('pathtagueamento') ||
-          subPath.includes('tagueamento') ||
-          (/^sp\s*\d+/i.test(caption) && params.length >= 10);
+        const subPath = params[0] || '';
+        const indicador = params[7] || '';
 
-        if (!ehMarkScript) return;
+        if (!ehActionMarcaPontoOuSp(subPath, caption, params, indicador)) return;
 
         const item = {
-          actionId,
-          caption,
-          subPath: params[0] || '',
+          actionId: actionId,
+          caption: caption,
+          subPath: subPath,
           totalParams: params.length,
           event_name:   params[4] || '',
           validacao:    params[5] || '',
           fluxo:        params[6] || '',
-          indicador:    params[7] || '',
+          indicador:    indicador,
           range:        params[8] || '',
           ponto:        params[9] || '',
           ultimo_Ponto: params[10] || '',
@@ -1984,22 +2141,17 @@ Timestamp: [Time_Stamp]"></textarea>
           produto:      params[14] || ''
         };
 
-        // Ignora blocos auxiliares vazios (ex: SP VAZIO) ou Salva Ponto do Onrelease ({global:statusOnRelease} / abandono)
         const ehAuxiliar =
           !item.ponto &&
           !item.event_name &&
           (
             params.length <= 4 ||
-            item.indicador.toLowerCase().includes('statusonrelease') ||
-            item.indicador.toLowerCase().includes('abandono') ||
-            caption.toLowerCase().includes('salva ponto') ||
             caption.toLowerCase().includes('vazio')
           );
 
         if (ehAuxiliar) {
           auxActions.push(item);
         } else {
-          // Verifica se Ponto é variável dinâmica (ex: {ponto_saudacao})
           const matchVar = /^\{([^}]+)\}$/.exec(item.ponto);
           if (matchVar && snippetVars[matchVar[1]]) {
             item.resolvedPontos = Array.from(snippetVars[matchVar[1]]);
@@ -2011,14 +2163,120 @@ Timestamp: [Time_Stamp]"></textarea>
       });
 
       return {
-        fileName,
-        scriptName,
-        implPath,
+        fileName: fileName,
+        rawXmlText: xmlText,
+        scriptName: scriptName,
+        implPath: implPath,
         totalActions: actionNodes.length,
-        tags,
-        auxActions,
-        snippetVars
+        tags: tags,
+        auxActions: auxActions,
+        snippetVars: snippetVars
       };
+    }
+
+    function escapeXmlText(str) {
+      return String(str || '')
+        .replace(/\u0026/g, '\u0026amp;')
+        .replace(/\u003C/g, '\u0026lt;')
+        .replace(/\u003E/g, '\u0026gt;')
+        .replace(/\u0022/g, '\u0026quot;')
+        .replace(/\u0027/g, '\u0026apos;');
+    }
+
+    function gerarXmlAtualizadoComNovoScript(rawXmlText, novoScriptPath) {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(rawXmlText, 'text/xml');
+      const parseErr = xmlDoc.querySelector('parsererror');
+      if (parseErr) {
+        throw new Error('Não foi possível processar o XML para exportação.');
+      }
+
+      const actionNodes = Array.from(xmlDoc.querySelectorAll('Actions > ActionStruct'));
+      let alterados = 0;
+
+      actionNodes.forEach(function (node) {
+        const actionEl = node.querySelector('Action');
+        const actionType = (actionEl ? actionEl.textContent : '').trim().toUpperCase();
+        if (actionType !== 'RUNSUB') return;
+
+        const capEl = node.querySelector('Caption');
+        const caption = (capEl ? capEl.textContent : '').trim();
+        const paramNodes = Array.from(node.querySelectorAll('Parameters > string'));
+        if (!paramNodes.length) return;
+
+        const params = paramNodes.map(function (p) { return (p.textContent || '').trim(); });
+        const subPath = params[0] || '';
+        const indicador = params[7] || '';
+
+        if (ehActionMarcaPontoOuSp(subPath, caption, params, indicador)) {
+          paramNodes[0].textContent = novoScriptPath;
+          alterados++;
+        }
+      });
+
+      let resultado = '';
+      let pos = 0;
+      let blocosAtualizados = 0;
+      const openTag = '\u003CActionStruct';
+      const closeTag = '\u003C/ActionStruct\u003E';
+
+      while (pos < rawXmlText.length) {
+        const startIdx = rawXmlText.indexOf(openTag, pos);
+        if (startIdx === -1) {
+          resultado += rawXmlText.slice(pos);
+          break;
+        }
+        const endIdx = rawXmlText.indexOf(closeTag, startIdx);
+        if (endIdx === -1) {
+          resultado += rawXmlText.slice(pos);
+          break;
+        }
+
+        resultado += rawXmlText.slice(pos, startIdx);
+        const fullEnd = endIdx + closeTag.length;
+        const blockXml = rawXmlText.slice(startIdx, fullEnd);
+
+        const blockDoc = parser.parseFromString(blockXml, 'text/xml');
+        const bActionEl = blockDoc.querySelector('Action');
+        const bAction = (bActionEl ? bActionEl.textContent : '').trim().toUpperCase();
+        if (bAction === 'RUNSUB') {
+          const bCapEl = blockDoc.querySelector('Caption');
+          const bCap = (bCapEl ? bCapEl.textContent : '').trim();
+          const bStrings = Array.from(blockDoc.querySelectorAll('Parameters > string')).map(function (s) {
+            return (s.textContent || '').trim();
+          });
+          const bSubPath = bStrings[0] || '';
+          const bInd = bStrings[7] || '';
+
+          if (ehActionMarcaPontoOuSp(bSubPath, bCap, bStrings, bInd)) {
+            const paramsStart = blockXml.indexOf('\u003CParameters');
+            const firstStrOpenStart = paramsStart !== -1 ? blockXml.indexOf('\u003Cstring', paramsStart) : -1;
+            const firstStrOpenEnd = firstStrOpenStart !== -1 ? blockXml.indexOf('\u003E', firstStrOpenStart) : -1;
+            const firstStrClose = firstStrOpenEnd !== -1 ? blockXml.indexOf('\u003C/string\u003E', firstStrOpenEnd) : -1;
+
+            if (firstStrOpenEnd !== -1 && firstStrClose !== -1 && !blockXml.slice(firstStrOpenStart, firstStrOpenEnd + 1).endsWith('/\u003E')) {
+              const modifiedBlock =
+                blockXml.slice(0, firstStrOpenEnd + 1) +
+                escapeXmlText(novoScriptPath) +
+                blockXml.slice(firstStrClose);
+              resultado += modifiedBlock;
+              blocosAtualizados++;
+              pos = fullEnd;
+              continue;
+            }
+          }
+        }
+
+        resultado += blockXml;
+        pos = fullEnd;
+      }
+
+      if (blocosAtualizados > 0) {
+        return { xmlContent: resultado, count: blocosAtualizados };
+      }
+
+      const serializer = new XMLSerializer();
+      return { xmlContent: serializer.serializeToString(xmlDoc), count: alterados };
     }
 
     /* =========================================================
@@ -2036,15 +2294,16 @@ Timestamp: [Time_Stamp]"></textarea>
         const page = await pdf.getPage(pageNum);
         const textContent = await page.getTextContent();
 
-        // Ordena itens por posição Y (descendente) e X (ascendente) para preservar linhas do frame Miro
         const items = textContent.items
-          .filter(it => it.str && it.str.trim() !== '')
-          .map(it => ({
-            str: it.str,
-            x: it.transform[4],
-            y: it.transform[5]
-          }))
-          .sort((a, b) => {
+          .filter(function (it) { return it.str && it.str.trim() !== ''; })
+          .map(function (it) {
+            return {
+              str: it.str,
+              x: it.transform[4],
+              y: it.transform[5]
+            };
+          })
+          .sort(function (a, b) {
             if (Math.abs(b.y - a.y) > 4) return b.y - a.y;
             return a.x - b.x;
           });
@@ -2053,7 +2312,7 @@ Timestamp: [Time_Stamp]"></textarea>
         let linhaAtual = [];
         const linhasPagina = [];
 
-        items.forEach(it => {
+        items.forEach(function (it) {
           if (ultimaY === null || Math.abs(it.y - ultimaY) <= 4) {
             linhaAtual.push(it.str);
           } else {
@@ -2089,10 +2348,16 @@ Timestamp: [Time_Stamp]"></textarea>
       };
     }
 
+    function obterScriptMarcaPontoConfigurado() {
+      const el = document.getElementById('ov_script_marca_ponto');
+      const val = el ? el.value.trim() : '';
+      return val !== '' ? val : DEFAULT_SCRIPT_MARCA_PONTO;
+    }
+
     function lerOverrides() {
       const overrides = {};
       let ativos = 0;
-      CAMPOS.forEach(campo => {
+      CAMPOS.forEach(function (campo) {
         const el = document.getElementById(campo.inputId);
         const val = el ? el.value.trim() : '';
         overrides[campo.key] = val;
@@ -2102,9 +2367,16 @@ Timestamp: [Time_Stamp]"></textarea>
       overrides._operacaoDestino = elOp ? elOp.value.trim() : '';
       if (overrides._operacaoDestino !== '') ativos++;
 
+      const scriptEl = document.getElementById('ov_script_marca_ponto');
+      const scriptVal = scriptEl ? scriptEl.value.trim() : '';
+      overrides._scriptMarcaPonto = scriptVal || DEFAULT_SCRIPT_MARCA_PONTO;
+
       const badge = document.getElementById('overridesBadge');
       if (badge) {
-        badge.textContent = ativos > 0 ? `${ativos} sobrescrita(s) ativa(s)` : 'Nenhuma sobrescrita';
+        const parts = [];
+        if (ativos > 0) parts.push(ativos + ' campo(s)');
+        parts.push(scriptVal ? 'Script: ' + scriptVal : 'Padrão: ' + DEFAULT_SCRIPT_MARCA_PONTO);
+        badge.textContent = parts.join(' • ');
       }
       return overrides;
     }
@@ -2113,17 +2385,65 @@ Timestamp: [Time_Stamp]"></textarea>
       return /^\[.+\]$/.test(String(valor || '').trim());
     }
 
+    function avaliarCaptionVsPonto(caption, pontoEfetivo, resolvedPontos) {
+      const cap = String(caption || '').trim();
+      const candidates = new Set();
+      if (/^\d+$/.test(String(pontoEfetivo || '').trim())) {
+        candidates.add(String(pontoEfetivo).trim());
+      }
+      if (Array.isArray(resolvedPontos)) {
+        resolvedPontos.forEach(function (rp) {
+          if (/^\d+$/.test(String(rp || '').trim())) {
+            candidates.add(String(rp).trim());
+          }
+        });
+      }
+
+      if (candidates.size === 0) {
+        return { mismatch: false, expectedCaption: '', message: '' };
+      }
+
+      const esperadoLista = Array.from(candidates).map(function (p) { return 'SP ' + p; });
+      const esperadoTexto = esperadoLista.join(' ou ');
+
+      const matchExato = Array.from(candidates).some(function (p) {
+        const re = new RegExp('^SP\\s+' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+        return re.test(cap);
+      });
+
+      if (matchExato) {
+        return { mismatch: false, expectedCaption: esperadoTexto, message: '' };
+      }
+
+      const matchSp = /^SP\s+(\S+)$/i.exec(cap);
+      let motivo = '';
+      if (!cap) {
+        motivo = 'Caption vazio (esperado "' + esperadoTexto + '")';
+      } else if (matchSp) {
+        motivo = 'Caption "' + cap + '" não bate com o ponto (esperado "' + esperadoTexto + '")';
+      } else {
+        motivo = 'Caption "' + cap + '" fora do padrão "' + esperadoTexto + '"';
+      }
+
+      return {
+        mismatch: true,
+        expectedCaption: esperadoTexto,
+        actualCaption: cap || '(vazio)',
+        message: motivo
+      };
+    }
+
     function validarParMiroXml(miroRaw, xmlItem, regras, overrides) {
       const cellResults = {};
       let hasError = false;
       let hasWarning = false;
+      let captionAlert = null;
 
-      // Caso 1: Ponto existe no Miro mas NÃO foi encontrado no XML
       if (miroRaw && !xmlItem) {
         if (regras.ruleMissingInXml) {
           hasError = true;
         }
-        CAMPOS.forEach(c => {
+        CAMPOS.forEach(function (c) {
           cellResults[c.key] = {
             miro: miroRaw[c.key] || '',
             xml: '(ausente no XML)',
@@ -2140,18 +2460,21 @@ Timestamp: [Time_Stamp]"></textarea>
           ponto: miroRaw.ponto || '—',
           fluxo: miroRaw.fluxo || '(vazio)',
           event_name: miroRaw.event_name || '(vazio)',
-          cellResults
+          cellResults: cellResults,
+          captionAlert: null
         };
       }
 
-      // Caso 2: Ponto existe no XML mas NÃO consta no Miro
       if (!miroRaw && xmlItem) {
         if (regras.ruleExtraInXml) {
           hasWarning = true;
         }
 
-        // Ainda assim valida as regras obrigatórias do XML ({global:tipoDesconexao}, {global:ultimoPonto}, Caption)
-        CAMPOS.forEach(c => {
+        const capCheckExtra = regras.ruleCaptionPonto
+          ? avaliarCaptionVsPonto(xmlItem.caption, xmlItem.ponto, xmlItem.resolvedPontos)
+          : { mismatch: false };
+
+        CAMPOS.forEach(function (c) {
           const xVal = String(xmlItem[c.key] || '').trim();
           let st = 'ok';
           let note = '';
@@ -2164,39 +2487,52 @@ Timestamp: [Time_Stamp]"></textarea>
             st = 'error';
             note = 'Exige {global:ultimoPonto}';
             hasError = true;
-          } else if (c.key === 'ponto' && regras.ruleCaptionPonto && xmlItem.caption) {
-            const matchCap = /\bSP\s+(\d{4,6})\b/i.exec(xmlItem.caption);
-            if (matchCap && /^\d+$/.test(xVal) && matchCap[1] !== xVal) {
-              st = 'warning';
-              note = `Caption diz ${matchCap[1]}`;
-              hasWarning = true;
-            }
+          } else if (c.key === 'ponto' && capCheckExtra.mismatch) {
+            st = 'warning';
+            note = 'Caption ≠ Ponto (' + capCheckExtra.expectedCaption + ')';
+            hasWarning = true;
           }
 
           cellResults[c.key] = {
             miro: '(não documentado)',
             xml: xVal,
             status: st,
-            note
+            note: note
           };
         });
+
+        if (capCheckExtra.mismatch) {
+          captionAlert = {
+            ponto: xmlItem.ponto || '—',
+            actionId: xmlItem.actionId || '—',
+            caption: xmlItem.caption || '(vazio)',
+            expectedCaption: capCheckExtra.expectedCaption,
+            fluxo: xmlItem.fluxo || '(vazio)',
+            message: capCheckExtra.message
+          };
+        }
 
         const rowStatus = hasError ? 'error' : (hasWarning ? 'warning' : 'ok');
         return {
           tipo: 'extra_xml',
-          rowStatus,
-          statusLabel: hasError ? '🔴 Extra + Erro XML' : (hasWarning ? '🟡 Extra no XML' : '✅ Extra (OK)'),
+          rowStatus: rowStatus,
+          statusLabel: hasError ? '🔴 Extra + Erro XML' : (hasWarning ? '🟡 Extra / Caption ≠ Ponto' : '✅ Extra (OK)'),
           actionId: xmlItem.actionId,
           caption: xmlItem.caption || '—',
           ponto: xmlItem.ponto || '—',
           fluxo: xmlItem.fluxo || '(vazio)',
           event_name: xmlItem.event_name || '(vazio)',
-          cellResults
+          cellResults: cellResults,
+          captionAlert: captionAlert
         };
       }
 
-      // Caso 3: Ponto encontrado em AMBOS (Miro e XML) -> Validação campo a campo!
-      CAMPOS.forEach(c => {
+      const pontoParaCaption = String(miroRaw.ponto || '').trim() || String(xmlItem.ponto || '').trim();
+      const capCheck = regras.ruleCaptionPonto
+        ? avaliarCaptionVsPonto(xmlItem.caption, pontoParaCaption, xmlItem.resolvedPontos)
+        : { mismatch: false };
+
+      CAMPOS.forEach(function (c) {
         const key = c.key;
         const mOrig = String(miroRaw[key] || '').trim();
         const xVal  = String(xmlItem[key] || '').trim();
@@ -2205,32 +2541,29 @@ Timestamp: [Time_Stamp]"></textarea>
         let status = 'ok';
         let note = '';
 
-        // 1. Regra obrigatória Indicador (Status_Chamada) = {global:tipoDesconexao}
         if (key === 'indicador' && regras.ruleIndicador) {
           const esperadoInd = ovVal || '{global:tipoDesconexao}';
           if (xVal !== esperadoInd) {
             status = 'error';
-            note = `Exige ${esperadoInd}`;
+            note = 'Exige ' + esperadoInd;
           } else {
             note = 'OK (Global)';
           }
         }
-        // 2. Regra obrigatória Ultimo_Ponto = {global:ultimoPonto}
         else if (key === 'ultimo_Ponto' && regras.ruleUltimoPonto) {
           const esperadoUlt = ovVal || '{global:ultimoPonto}';
           if (xVal !== esperadoUlt) {
             status = 'error';
-            note = `Exige ${esperadoUlt}`;
+            note = 'Exige ' + esperadoUlt;
           } else {
             note = 'OK (Global)';
           }
         }
-        // 3. Regra de Produto ({global:produto} ou sobrescrita)
         else if (key === 'produto') {
           if (ovVal) {
             if (xVal !== ovVal) {
               status = 'error';
-              note = `Sobrescrita: ${ovVal}`;
+              note = 'Sobrescrita: ' + ovVal;
             } else {
               note = 'OK (Sobrescrita)';
             }
@@ -2249,7 +2582,6 @@ Timestamp: [Time_Stamp]"></textarea>
             note = 'Divergente';
           }
         }
-        // 4. Demais campos (event_name, Validacao, Fluxo, Range, Ponto, Input, Tentativa, Ponto_Origem)
         else {
           let esperado = mOrig;
           if (ovVal) {
@@ -2258,39 +2590,32 @@ Timestamp: [Time_Stamp]"></textarea>
             esperado = overrides._operacaoDestino;
           }
 
-          // Verifica coerência Caption vs Ponto no XML
-          if (key === 'ponto' && regras.ruleCaptionPonto && xmlItem.caption) {
-            const matchCap = /\bSP\s+(\d{4,6})\b/i.exec(xmlItem.caption);
-            if (matchCap && /^\d+$/.test(xVal) && matchCap[1] !== xVal) {
-              status = 'warning';
-              note = `Caption diz ${matchCap[1]}`;
-            }
-          }
-
-          // Se Miro tem [...] (e não foi sobrescrito por valor literal), basta estar preenchido no XML!
           if (!ovVal && regras.ruleBrackets && temColchetes(esperado)) {
             if (!xVal) {
               status = 'error';
               note = 'Vazio no XML (exige valor)';
             } else {
-              if (status === 'ok') note = 'OK ([...] preenchido)';
+              note = 'OK ([...] preenchido)';
             }
           }
-          // Se Ponto no XML é variável de Snippet (ex: {ponto_saudacao}) e bate na lista resolvida
           else if (
             key === 'ponto' &&
             regras.ruleSnippetVars &&
             xmlItem.resolvedPontos &&
             xmlItem.resolvedPontos.includes(esperado)
           ) {
-            note = `OK (via ${xVal})`;
+            note = 'OK (via ' + xVal + ')';
           }
-          // Comparação literal exata
           else if (regras.ruleLiteralMatch) {
             if (esperado !== xVal) {
               status = 'error';
               note = !xVal && esperado ? 'Vazio no XML' : (!esperado && xVal ? 'Deveria ser vazio' : 'Divergente');
             }
+          }
+
+          if (key === 'ponto' && capCheck.mismatch) {
+            if (status === 'ok') status = 'warning';
+            note = (note ? note + ' • ' : '') + 'Caption ≠ Ponto (' + capCheck.expectedCaption + ')';
           }
         }
 
@@ -2300,39 +2625,54 @@ Timestamp: [Time_Stamp]"></textarea>
         cellResults[key] = {
           miro: mOrig,
           xml: xVal,
-          status,
-          note
+          status: status,
+          note: note
         };
       });
+
+      if (capCheck.mismatch) {
+        captionAlert = {
+          ponto: pontoParaCaption || '—',
+          actionId: xmlItem.actionId || '—',
+          caption: xmlItem.caption || '(vazio)',
+          expectedCaption: capCheck.expectedCaption,
+          fluxo: miroRaw.fluxo || xmlItem.fluxo || '(vazio)',
+          message: capCheck.message
+        };
+      }
 
       const temErroCampo = hasError;
       const rowStatus = hasError ? 'error' : (hasWarning ? 'warning' : 'ok');
 
       return {
         tipo: temErroCampo ? 'field_error' : (hasWarning ? 'warning' : 'ok'),
-        rowStatus,
-        statusLabel: hasError ? '🔴 Divergente' : (hasWarning ? '🟡 Alerta' : '✅ Conforme'),
+        rowStatus: rowStatus,
+        statusLabel: hasError ? '🔴 Divergente' : (hasWarning ? '🟡 Caption ≠ Ponto' : '✅ Conforme'),
         actionId: xmlItem.actionId,
         caption: xmlItem.caption || '—',
         ponto: miroRaw.ponto || xmlItem.ponto || '—',
         fluxo: miroRaw.fluxo || xmlItem.fluxo || '(vazio)',
         event_name: miroRaw.event_name || xmlItem.event_name || '(vazio)',
-        cellResults
+        cellResults: cellResults,
+        captionAlert: captionAlert
       };
     }
 
     /* =========================================================
-       6) RENDERIZAÇÃO DA AUDITORIA, KPIs, FILTROS E EXPORTAÇÕES
+       6) RENDERIZAÇÃO DA AUDITORIA, KPIs, CHECKLIST, FILTROS E EXPORTAÇÕES
        ========================================================= */
-    const inputText        = document.getElementById('inputText');
-    const dashboardKpiGrid = document.getElementById('dashboardKpiGrid');
-    const alertasContainer = document.getElementById('alertasContainer');
-    const tabelasContainer = document.getElementById('tabelasContainer');
-    const stickyBar        = document.getElementById('stickyBar');
-    const contadorBadge    = document.getElementById('contadorBadge');
-    const filtroInput      = document.getElementById('filtroTabela');
-    const btnViewLinhas    = document.getElementById('btnViewLinhas');
-    const btnViewCaixinhas = document.getElementById('btnViewCaixinhas');
+    const inputText               = document.getElementById('inputText');
+    const dashboardKpiGrid        = document.getElementById('dashboardKpiGrid');
+    const captionChecklistContainer = document.getElementById('captionChecklistContainer');
+    const alertasContainer        = document.getElementById('alertasContainer');
+    const tabelasContainer        = document.getElementById('tabelasContainer');
+    const stickyBar               = document.getElementById('stickyBar');
+    const contadorBadge           = document.getElementById('contadorBadge');
+    const filtroInput             = document.getElementById('filtroTabela');
+    const btnViewLinhas           = document.getElementById('btnViewLinhas');
+    const btnViewCaixinhas        = document.getElementById('btnViewCaixinhas');
+    const btnExportarXmlTopo      = document.getElementById('btnExportarXmlTopo');
+    const btnExportarXml          = document.getElementById('btnExportarXml');
 
     let resultadosAtuais = [];
     let ultimoResumoAuditoria = null;
@@ -2341,10 +2681,10 @@ Timestamp: [Time_Stamp]"></textarea>
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/\u0026/g, '\u0026amp;')
+        .replace(/\u003C/g, '\u0026lt;')
+        .replace(/\u003E/g, '\u0026gt;')
+        .replace(/\u0022/g, '\u0026quot;');
     }
 
     function formatarPercentual(pct) {
@@ -2352,17 +2692,35 @@ Timestamp: [Time_Stamp]"></textarea>
       return (Number.isInteger(arred) ? String(arred) : arred.toFixed(1).replace('.', ',')) + '%';
     }
 
+    function atualizarEstadoBotoesXml() {
+      const temXml = Boolean(xmlCarregado && xmlCarregado.rawXmlText);
+      if (btnExportarXmlTopo) {
+        btnExportarXmlTopo.disabled = !temXml;
+        const scriptAtual = obterScriptMarcaPontoConfigurado();
+        btnExportarXmlTopo.title = temXml
+          ? 'Exportar XML aplicando "' + scriptAtual + '" em todos os SPs'
+          : 'Carregue um arquivo .XML primeiro para exportar';
+      }
+      if (btnExportarXml) {
+        btnExportarXml.disabled = !temXml;
+      }
+    }
+
     function executarValidacao() {
       const textoMiro = inputText.value;
       const blocosMiro = extrairBlocosMiro(textoMiro);
       const regras = lerRegrasAtivas();
       const overrides = lerOverrides();
+      atualizarEstadoBotoesXml();
 
       const miroStatusPill = document.getElementById('miroStatusPill');
-      miroStatusPill.textContent = `${blocosMiro.length} ponto(s) lido(s)`;
-      miroStatusPill.classList.toggle('loaded', blocosMiro.length > 0);
+      if (miroStatusPill) {
+        miroStatusPill.textContent = blocosMiro.length + ' ponto(s) lido(s)';
+        miroStatusPill.classList.toggle('loaded', blocosMiro.length > 0);
+      }
 
       tabelasContainer.innerHTML = '';
+      captionChecklistContainer.innerHTML = '';
       alertasContainer.innerHTML = '';
       dashboardKpiGrid.innerHTML = '';
       dashboardKpiGrid.classList.add('hidden');
@@ -2382,40 +2740,38 @@ Timestamp: [Time_Stamp]"></textarea>
         const aviso = document.createElement('div');
         aviso.className = 'info-banner';
         aviso.textContent = !xmlCarregado
-          ? 'Carregue o arquivo .XML do código fonte na coluna da esquerda para iniciar o cruzamento com os pontos do Miro.'
+          ? 'Carregue o arquivo .XML do código fonte na coluna da esquerda para iniciar o cruzamento com os pontos do Miro (ou exportar o XML com novo script).'
           : 'Cole os pontos do Miro ou suba o arquivo .PDF na coluna da direita para iniciar a validação contra o .XML carregado.';
         tabelasContainer.appendChild(aviso);
         return;
       }
 
-      // Indexa ações do XML por Ponto (e também por pontos resolvidos via Snippet)
       const xmlPorPonto = new Map();
       const xmlUsados = new Set();
 
-      xmlCarregado.tags.forEach((tagXml, idx) => {
+      xmlCarregado.tags.forEach(function (tagXml, idx) {
         const p = String(tagXml.ponto || '').trim();
         if (p) {
           if (!xmlPorPonto.has(p)) xmlPorPonto.set(p, []);
-          xmlPorPonto.get(p).push({ tag: tagXml, idx });
+          xmlPorPonto.get(p).push({ tag: tagXml, idx: idx });
         }
         if (tagXml.resolvedPontos && tagXml.resolvedPontos.length) {
-          tagXml.resolvedPontos.forEach(rp => {
+          tagXml.resolvedPontos.forEach(function (rp) {
             if (!xmlPorPonto.has(rp)) xmlPorPonto.set(rp, []);
-            xmlPorPonto.get(rp).push({ tag: tagXml, idx });
+            xmlPorPonto.get(rp).push({ tag: tagXml, idx: idx });
           });
         }
       });
 
       const listaResultados = [];
 
-      // 1. Percorre todos os pontos do Miro e cruza com o XML
-      blocosMiro.forEach(blocoMiro => {
+      blocosMiro.forEach(function (blocoMiro) {
         const pMiro = String(blocoMiro.ponto || '').trim();
         let matchXml = null;
 
         if (pMiro && xmlPorPonto.has(pMiro)) {
           const candidatos = xmlPorPonto.get(pMiro);
-          const naoUsado = candidatos.find(c => !xmlUsados.has(c.idx));
+          const naoUsado = candidatos.find(function (c) { return !xmlUsados.has(c.idx); });
           const escolhido = naoUsado || candidatos[0];
           xmlUsados.add(escolhido.idx);
           matchXml = escolhido.tag;
@@ -2424,8 +2780,7 @@ Timestamp: [Time_Stamp]"></textarea>
         listaResultados.push(validarParMiroXml(blocoMiro, matchXml, regras, overrides));
       });
 
-      // 2. Adiciona pontos que estão no XML mas NÃO foram consumidos pelo Miro
-      xmlCarregado.tags.forEach((tagXml, idx) => {
+      xmlCarregado.tags.forEach(function (tagXml, idx) {
         if (!xmlUsados.has(idx)) {
           listaResultados.push(validarParMiroXml(null, tagXml, regras, overrides));
         }
@@ -2436,19 +2791,68 @@ Timestamp: [Time_Stamp]"></textarea>
       stickyBar.classList.remove('hidden');
     }
 
+    function renderizarChecklistCaptionPorPonto(captionAlerts) {
+      captionChecklistContainer.innerHTML = '';
+      if (!Array.isArray(captionAlerts) || captionAlerts.length === 0) return;
+
+      const details = document.createElement('details');
+      details.className = 'validators-dropdown validators-dropdown--alert';
+      details.open = true;
+
+      details.innerHTML =
+        '<summary class="validators-summary">' +
+          '<span class="validators-summary-left">' +
+            '<span>⚠️ Checklist Apartado do Ponto — Divergência de Caption (SP <Ponto>)</span>' +
+            '<span style="font-weight:400; font-size:0.78rem;">(expandido automaticamente pois há alerta de Caption ≠ Ponto)</span>' +
+          '</span>' +
+          '<span class="validators-badge validators-badge--warn">' + captionAlerts.length + ' alerta(s)</span>' +
+        '</summary>' +
+        '<div class="caption-checklist-body">' +
+          '<ul class="caption-checklist-list">' +
+            captionAlerts.map(function (al, idx) {
+              return '<li class="caption-checklist-item" data-chk-idx="' + idx + '">' +
+                '<label>' +
+                  '<input type="checkbox" class="caption-check-box">' +
+                  '<div>' +
+                    '<strong>Ponto ' + escapeHtml(al.ponto) + ' (ActionID ' + escapeHtml(al.actionId) + '):</strong> ' +
+                    escapeHtml(al.message) +
+                  '</div>' +
+                '</label>' +
+                '<div class="caption-meta-tags">' +
+                  '<span class="caption-pill caption-pill--warn">Caption atual: ' + escapeHtml(al.caption) + '</span>' +
+                  '<span class="caption-pill">Esperado: ' + escapeHtml(al.expectedCaption) + '</span>' +
+                  '<span class="caption-pill">ActionID: ' + escapeHtml(al.actionId) + '</span>' +
+                '</div>' +
+              '</li>';
+            }).join('') +
+          '</ul>' +
+        '</div>';
+
+      details.querySelectorAll('.caption-check-box').forEach(function (box) {
+        box.addEventListener('change', function () {
+          const li = box.closest('.caption-checklist-item');
+          if (li) li.classList.toggle('checked-item', box.checked);
+        });
+      });
+
+      captionChecklistContainer.appendChild(details);
+    }
+
     function renderizarTudo() {
       const total = resultadosAtuais.length;
-      const totalConformes = resultadosAtuais.filter(r => r.rowStatus === 'ok').length;
-      const totalFaltandoXml = resultadosAtuais.filter(r => r.tipo === 'missing_xml').length;
-      const totalErroCampo = resultadosAtuais.filter(r => r.tipo === 'field_error').length;
-      const totalExtrasXml = resultadosAtuais.filter(r => r.tipo === 'extra_xml').length;
-      const totalCriticos = resultadosAtuais.filter(r => r.rowStatus === 'error').length;
-      const totalAlertas = resultadosAtuais.filter(r => r.rowStatus === 'warning').length;
+      const totalConformes = resultadosAtuais.filter(function (r) { return r.rowStatus === 'ok'; }).length;
+      const totalFaltandoXml = resultadosAtuais.filter(function (r) { return r.tipo === 'missing_xml'; }).length;
+      const totalErroCampo = resultadosAtuais.filter(function (r) { return r.tipo === 'field_error'; }).length;
+      const totalExtrasXml = resultadosAtuais.filter(function (r) { return r.tipo === 'extra_xml'; }).length;
+      const totalCriticos = resultadosAtuais.filter(function (r) { return r.rowStatus === 'error'; }).length;
+      const totalAlertas = resultadosAtuais.filter(function (r) { return r.rowStatus === 'warning'; }).length;
+      const captionAlerts = resultadosAtuais
+        .map(function (r) { return r.captionAlert; })
+        .filter(Boolean);
       const exatidao = total > 0 ? (totalConformes / total) * 100 : 100;
 
-      // Estatísticas por Frame (Fluxo)
       const statsFrames = {};
-      resultadosAtuais.forEach(r => {
+      resultadosAtuais.forEach(function (r) {
         const f = r.fluxo || '(vazio)';
         if (!statsFrames[f]) {
           statsFrames[f] = { nome: f, total: 0, corretos: 0, criticos: 0, alertas: 0 };
@@ -2459,37 +2863,37 @@ Timestamp: [Time_Stamp]"></textarea>
         else statsFrames[f].alertas++;
       });
 
-      const listaFrames = Object.values(statsFrames).map(st => {
+      const listaFrames = Object.values(statsFrames).map(function (st) {
         st.exatidao = st.total > 0 ? (st.corretos / st.total) * 100 : 100;
         return st;
-      }).sort((a, b) => a.exatidao - b.exatidao || b.criticos - a.criticos);
+      }).sort(function (a, b) { return a.exatidao - b.exatidao || b.criticos - a.criticos; });
 
       ultimoResumoAuditoria = {
-        total,
-        totalConformes,
-        totalCriticos,
-        totalAlertas,
-        totalFaltandoXml,
-        totalErroCampo,
-        totalExtrasXml,
-        exatidao,
-        listaFrames
+        total: total,
+        totalConformes: totalConformes,
+        totalCriticos: totalCriticos,
+        totalAlertas: totalAlertas,
+        totalFaltandoXml: totalFaltandoXml,
+        totalErroCampo: totalErroCampo,
+        totalExtrasXml: totalExtrasXml,
+        totalCaptionAlerts: captionAlerts.length,
+        exatidao: exatidao,
+        listaFrames: listaFrames
       };
 
-      // KPIs
       const toneAcc = exatidao >= 100 ? 'verde' : (exatidao >= 70 ? 'amarelo' : 'vermelho');
       const kpis = [
         {
           label: 'Total Analisado',
           value: String(total),
-          sub: `${listaFrames.length} frame(s) • XML: ${xmlCarregado.tags.length} tag(s)`,
+          sub: listaFrames.length + ' frame(s) • XML: ' + xmlCarregado.tags.length + ' tag(s)',
           tone: 'azul',
           filter: 'all'
         },
         {
           label: 'Conformidade Geral',
           value: formatarPercentual(exatidao),
-          sub: `${totalConformes} de ${total} pontos 100% ok`,
+          sub: totalConformes + ' de ' + total + ' pontos 100% ok',
           tone: toneAcc,
           progress: exatidao,
           filter: null
@@ -2497,114 +2901,118 @@ Timestamp: [Time_Stamp]"></textarea>
         {
           label: 'Pontos Conformes',
           value: String(totalConformes),
-          sub: 'Miro e Código XML batem',
+          sub: 'Miro, Caption e Código XML batem',
           tone: 'verde',
           filter: 'ok'
         },
         {
           label: 'Erros / Divergências',
           value: String(totalCriticos),
-          sub: `${totalFaltandoXml} faltando XML • ${totalErroCampo} divergente(s)`,
+          sub: totalFaltandoXml + ' faltando XML • ' + totalErroCampo + ' divergente(s)',
           tone: 'vermelho',
           filter: 'issues'
         },
         {
-          label: 'Extras / Alertas XML',
+          label: 'Alertas / Caption / Extras',
           value: String(totalAlertas),
-          sub: `${totalExtrasXml} não documentado(s) no Miro`,
+          sub: captionAlerts.length + ' Caption ≠ Ponto • ' + totalExtrasXml + ' extra(s) XML',
           tone: 'amarelo',
-          filter: 'extra_xml'
+          filter: 'issues'
         }
       ];
 
-      dashboardKpiGrid.innerHTML = kpis.map(k => `
-        <div class="kpi-card kpi-card--${k.tone} ${k.filter ? 'kpi-card--clickable' : ''}" ${k.filter ? `data-kpi-filter="${k.filter}"` : ''}>
-          <div class="kpi-label">${escapeHtml(k.label)}</div>
-          <div class="kpi-value">${escapeHtml(k.value)}</div>
-          ${k.progress !== undefined ? `<div class="kpi-progress-track"><div class="kpi-progress-fill" style="width:${k.progress.toFixed(1)}%"></div></div>` : ''}
-          <div class="kpi-sub">${escapeHtml(k.sub)}</div>
-        </div>
-      `).join('');
+      dashboardKpiGrid.innerHTML = kpis.map(function (k) {
+        return '<div class="kpi-card kpi-card--' + k.tone + ' ' + (k.filter ? 'kpi-card--clickable' : '') + '" ' + (k.filter ? 'data-kpi-filter="' + k.filter + '"' : '') + '>' +
+          '<div class="kpi-label">' + escapeHtml(k.label) + '</div>' +
+          '<div class="kpi-value">' + escapeHtml(k.value) + '</div>' +
+          (k.progress !== undefined ? '<div class="kpi-progress-track"><div class="kpi-progress-fill" style="width:' + k.progress.toFixed(1) + '%"></div></div>' : '') +
+          '<div class="kpi-sub">' + escapeHtml(k.sub) + '</div>' +
+        '</div>';
+      }).join('');
 
-      dashboardKpiGrid.querySelectorAll('[data-kpi-filter]').forEach(el => {
-        el.addEventListener('click', () => {
+      dashboardKpiGrid.querySelectorAll('[data-kpi-filter]').forEach(function (el) {
+        el.addEventListener('click', function () {
           selecionarFiltroStatus(el.getAttribute('data-kpi-filter'));
           stickyBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
       });
       dashboardKpiGrid.classList.remove('hidden');
 
-      // Alertas no topo + Tabela por Frame
+      renderizarChecklistCaptionPorPonto(captionAlerts);
+
       alertasContainer.innerHTML = '';
+
+      if (captionAlerts.length > 0) {
+        const divCap = document.createElement('div');
+        divCap.className = 'alerta-topo alerta-topo--warning';
+        divCap.innerHTML = '<span>⚠️ <strong>Alerta de Caption (SP <Ponto>) (' + captionAlerts.length + '):</strong> O <code><Caption></code> de um ou mais pontos não corresponde ao padrão <code>SP <Ponto></code>. Veja o checklist suspenso acima.</span>';
+        alertasContainer.appendChild(divCap);
+      }
 
       if (totalFaltandoXml > 0) {
         const div = document.createElement('div');
         div.className = 'alerta-topo alerta-topo--danger';
-        div.innerHTML = `<span>🔴 <strong>Pontos do Miro Ausentes no Código XML (${totalFaltandoXml}):</strong> Existem pontos na documentação que não foram encontrados no script <code>${escapeHtml(xmlCarregado.fileName)}</code>.</span>`;
+        div.innerHTML = '<span>🔴 <strong>Pontos do Miro Ausentes no Código XML (' + totalFaltandoXml + '):</strong> Existem pontos na documentação que não foram encontrados no script <code>' + escapeHtml(xmlCarregado.fileName) + '</code>.</span>';
         alertasContainer.appendChild(div);
       }
 
       if (totalErroCampo > 0) {
         const div = document.createElement('div');
         div.className = 'alerta-topo alerta-topo--danger';
-        div.innerHTML = `<span>🔴 <strong>Divergências de Parâmetros (${totalErroCampo}):</strong> Verifique as células em vermelho (valores diferentes do Miro, <code>{global:tipoDesconexao}</code> ou <code>{global:ultimoPonto}</code> ausentes).</span>`;
+        div.innerHTML = '<span>🔴 <strong>Divergências de Parâmetros (' + totalErroCampo + '):</strong> Verifique as células em vermelho (valores diferentes do Miro, <code>{global:tipoDesconexao}</code> ou <code>{global:ultimoPonto}</code> ausentes).</span>';
         alertasContainer.appendChild(div);
       }
 
       if (totalExtrasXml > 0) {
         const div = document.createElement('div');
         div.className = 'alerta-topo alerta-topo--warning';
-        div.innerHTML = `<span>🟡 <strong>Pontos Extras no Código XML (${totalExtrasXml}):</strong> Pontos presentes no script <code>.xml</code> que não constam na documentação colada/enviada.</span>`;
+        div.innerHTML = '<span>🟡 <strong>Pontos Extras no Código XML (' + totalExtrasXml + '):</strong> Pontos presentes no script <code>.xml</code> que não constam na documentação colada/enviada.</span>';
         alertasContainer.appendChild(div);
       }
 
       if (listaFrames.length > 0) {
         const detailsFrames = document.createElement('details');
         detailsFrames.className = 'validators-dropdown';
-        detailsFrames.innerHTML = `
-          <summary class="validators-summary">
-            <span class="validators-summary-left"><span>🖼️ Exatidão por Frame (Fluxo)</span></span>
-            <span class="validators-badge">${listaFrames.length} frame(s) • Conformidade: ${formatarPercentual(exatidao)}</span>
-          </summary>
-          <div class="resumo-eventos-body">
-            <div class="frames-table-wrapper">
-              <table class="frames-quality-table">
-                <thead>
-                  <tr>
-                    <th>Frame (Fluxo)</th>
-                    <th>Conformidade (%)</th>
-                    <th>Conformes / Total</th>
-                    <th>Críticos</th>
-                    <th>Alertas</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${listaFrames.map(st => {
+        detailsFrames.innerHTML =
+          '<summary class="validators-summary">' +
+            '<span class="validators-summary-left"><span>🖼️ Exatidão por Frame (Fluxo)</span></span>' +
+            '<span class="validators-badge">' + listaFrames.length + ' frame(s) • Conformidade: ' + formatarPercentual(exatidao) + '</span>' +
+          '</summary>' +
+          '<div class="resumo-eventos-body">' +
+            '<div class="frames-table-wrapper">' +
+              '<table class="frames-quality-table">' +
+                '<thead>' +
+                  '<tr>' +
+                    '<th>Frame (Fluxo)</th>' +
+                    '<th>Conformidade (%)</th>' +
+                    '<th>Conformes / Total</th>' +
+                    '<th>Críticos</th>' +
+                    '<th>Alertas</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody>' +
+                  listaFrames.map(function (st) {
                     const cls = st.exatidao >= 100 ? 'acc-good' : (st.exatidao >= 70 ? 'acc-mid' : 'acc-bad');
-                    return `
-                      <tr>
-                        <td class="frame-name-cell">${escapeHtml(st.nome)}</td>
-                        <td>
-                          <div class="acc-cell-inner">
-                            <div class="acc-bar-track"><div class="acc-bar-fill ${cls}" style="width:${st.exatidao.toFixed(1)}%"></div></div>
-                            <span class="acc-pct-badge ${cls}">${formatarPercentual(st.exatidao)}</span>
-                          </div>
-                        </td>
-                        <td><strong>${st.corretos} / ${st.total}</strong></td>
-                        <td style="color:#b71c1c; font-weight:700;">${st.criticos}</td>
-                        <td style="color:#8d5800; font-weight:700;">${st.alertas}</td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
+                    return '<tr>' +
+                      '<td class="frame-name-cell">' + escapeHtml(st.nome) + '</td>' +
+                      '<td>' +
+                        '<div class="acc-cell-inner">' +
+                          '<div class="acc-bar-track"><div class="acc-bar-fill ' + cls + '" style="width:' + st.exatidao.toFixed(1) + '%"></div></div>' +
+                          '<span class="acc-pct-badge ' + cls + '">' + formatarPercentual(st.exatidao) + '</span>' +
+                        '</div>' +
+                      '</td>' +
+                      '<td><strong>' + st.corretos + ' / ' + st.total + '</strong></td>' +
+                      '<td style="color:#b71c1c; font-weight:700;">' + st.criticos + '</td>' +
+                      '<td style="color:#8d5800; font-weight:700;">' + st.alertas + '</td>' +
+                    '</tr>';
+                  }).join('') +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>';
         alertasContainer.appendChild(detailsFrames);
       }
 
-      // Renderiza Tabela Comparativa + Caixinhas Lado a Lado
       renderizarTabelaECaixinhas();
       atualizarModoVisualizacaoUI();
       aplicarFiltros();
@@ -2613,7 +3021,6 @@ Timestamp: [Time_Stamp]"></textarea>
     function renderizarTabelaECaixinhas() {
       tabelasContainer.innerHTML = '';
 
-      // 1) TABELA COMPARATIVA
       const wrapper = document.createElement('div');
       wrapper.className = 'tabela-planilha-container';
       wrapper.id = 'wrapperTabela';
@@ -2624,8 +3031,8 @@ Timestamp: [Time_Stamp]"></textarea>
 
       const thead = document.createElement('thead');
       const trHead = document.createElement('tr');
-      const headers = ['#', 'Status', 'XML (ActionID / Caption)'].concat(CAMPOS.map(c => c.nome));
-      headers.forEach((h, i) => {
+      const headers = ['#', 'Status', 'XML (ActionID / Caption)'].concat(CAMPOS.map(function (c) { return c.nome; }));
+      headers.forEach(function (h, i) {
         const th = document.createElement('th');
         th.textContent = h;
         if (i === 0) th.className = 'th-sticky-left';
@@ -2636,14 +3043,13 @@ Timestamp: [Time_Stamp]"></textarea>
 
       const tbody = document.createElement('tbody');
 
-      resultadosAtuais.forEach((res, idx) => {
+      resultadosAtuais.forEach(function (res, idx) {
         const tr = document.createElement('tr');
         tr.dataset.rowIndex = idx;
         tr.dataset.status = res.rowStatus;
         tr.dataset.tipo = res.tipo;
         tr.className = res.rowStatus === 'error' ? 'tr-error' : (res.rowStatus === 'warning' ? 'tr-warning' : 'tr-ok');
 
-        // Coluna #
         const tdNum = document.createElement('td');
         tdNum.className = 'td-sticky-left';
         tdNum.style.fontWeight = '700';
@@ -2651,24 +3057,22 @@ Timestamp: [Time_Stamp]"></textarea>
         tdNum.textContent = String(idx + 1);
         tr.appendChild(tdNum);
 
-        // Coluna Status
         const tdStatus = document.createElement('td');
         const chipCls = res.rowStatus === 'error' ? 'status-chip--err' : (res.rowStatus === 'warning' ? 'status-chip--warn' : 'status-chip--ok');
-        tdStatus.innerHTML = `<span class="status-chip ${chipCls}">${escapeHtml(res.statusLabel)}</span>`;
+        tdStatus.innerHTML = '<span class="status-chip ' + chipCls + '">' + escapeHtml(res.statusLabel) + '</span>';
         tr.appendChild(tdStatus);
 
-        // Coluna Localização XML
         const tdLoc = document.createElement('td');
-        tdLoc.innerHTML = `
-          <div class="xml-loc-badge">
-            <strong>ActionID: ${escapeHtml(res.actionId)}</strong>
-            <small>${escapeHtml(res.caption)}</small>
-          </div>
-        `;
+        const capDivergente = Boolean(res.captionAlert);
+        tdLoc.innerHTML =
+          '<div class="xml-loc-badge">' +
+            '<strong>ActionID: ' + escapeHtml(res.actionId) + '</strong>' +
+            '<small style="' + (capDivergente ? 'color:#b71c1c;font-weight:700;' : '') + '">' + escapeHtml(res.caption) + '</small>' +
+            (capDivergente ? '<span class="badge-rule-hint">Esperado: ' + escapeHtml(res.captionAlert.expectedCaption) + '</span>' : '') +
+          '</div>';
         tr.appendChild(tdLoc);
 
-        // Colunas dos 11 parâmetros (Miro vs XML)
-        CAMPOS.forEach(c => {
+        CAMPOS.forEach(function (c) {
           const td = document.createElement('td');
           const cell = res.cellResults[c.key] || { miro: '', xml: '', status: 'ok', note: '' };
 
@@ -2682,14 +3086,14 @@ Timestamp: [Time_Stamp]"></textarea>
 
           let html = '<div class="diff-stack">';
           if (iguais) {
-            html += `<div class="diff-line"><span>${escapeHtml(xDisplay)}</span></div>`;
+            html += '<div class="diff-line"><span>' + escapeHtml(xDisplay) + '</span></div>';
           } else {
-            html += `<div class="diff-line"><span class="diff-tag diff-tag--miro">Miro</span><span>${escapeHtml(mDisplay)}</span></div>`;
-            html += `<div class="diff-line"><span class="diff-tag diff-tag--xml">XML</span><span>${escapeHtml(xDisplay)}</span></div>`;
+            html += '<div class="diff-line"><span class="diff-tag diff-tag--miro">Miro</span><span>' + escapeHtml(mDisplay) + '</span></div>';
+            html += '<div class="diff-line"><span class="diff-tag diff-tag--xml">XML</span><span>' + escapeHtml(xDisplay) + '</span></div>';
           }
           if (cell.note) {
             const badgeCls = cell.status === 'ok' ? 'badge-rule-ok' : 'badge-rule-hint';
-            html += `<span class="${badgeCls}">${escapeHtml(cell.note)}</span>`;
+            html += '<span class="' + badgeCls + '">' + escapeHtml(cell.note) + '</span>';
           }
           html += '</div>';
 
@@ -2704,48 +3108,43 @@ Timestamp: [Time_Stamp]"></textarea>
       wrapper.appendChild(tabela);
       tabelasContainer.appendChild(wrapper);
 
-      // 2) CAIXINHAS LADO A LADO
       const outputDiv = document.createElement('div');
       outputDiv.id = 'output';
       outputDiv.className = 'cards-grid hidden';
 
-      outputDiv.innerHTML = resultadosAtuais.map((res, idx) => {
+      outputDiv.innerHTML = resultadosAtuais.map(function (res, idx) {
         const cardCls = res.rowStatus === 'error' ? 'card-error' : (res.rowStatus === 'warning' ? 'card-warning' : '');
         const chipCls = res.rowStatus === 'error' ? 'status-chip--err' : (res.rowStatus === 'warning' ? 'status-chip--warn' : 'status-chip--ok');
 
-        const linhasHtml = CAMPOS.map(c => {
+        const linhasHtml = CAMPOS.map(function (c) {
           const cell = res.cellResults[c.key] || { miro: '', xml: '', status: 'ok', note: '' };
           const rowCls = cell.status === 'error' ? 'row-err' : (cell.status === 'warning' ? 'row-warn' : '');
-          return `
-            <tr class="${rowCls}">
-              <td><strong>${escapeHtml(c.nome)}</strong></td>
-              <td>${escapeHtml(cell.miro || '—')}</td>
-              <td>${escapeHtml(cell.xml || '—')}${cell.note ? ` <small>(${escapeHtml(cell.note)})</small>` : ''}</td>
-            </tr>
-          `;
+          return '<tr class="' + rowCls + '">' +
+            '<td><strong>' + escapeHtml(c.nome) + '</strong></td>' +
+            '<td>' + escapeHtml(cell.miro || '—') + '</td>' +
+            '<td>' + escapeHtml(cell.xml || '—') + (cell.note ? ' <small>(' + escapeHtml(cell.note) + ')</small>' : '') + '</td>' +
+          '</tr>';
         }).join('');
 
-        return `
-          <div class="card ${cardCls}" data-card-index="${idx}">
-            <div class="card-header-top">
-              <span class="card-badge">Ponto ${escapeHtml(res.ponto)} • ActionID ${escapeHtml(res.actionId)}</span>
-              <span class="status-chip ${chipCls}">${escapeHtml(res.statusLabel)}</span>
-            </div>
-            <div style="font-size:11.5px; color:var(--muted);">Caption XML: <strong>${escapeHtml(res.caption)}</strong></div>
-            <table class="card-compare-table">
-              <thead>
-                <tr>
-                  <th>Campo</th>
-                  <th>Documentação Miro</th>
-                  <th>Código Fonte XML</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${linhasHtml}
-              </tbody>
-            </table>
-          </div>
-        `;
+        return '<div class="card ' + cardCls + '" data-card-index="' + idx + '">' +
+          '<div class="card-header-top">' +
+            '<span class="card-badge">Ponto ' + escapeHtml(res.ponto) + ' • ActionID ' + escapeHtml(res.actionId) + '</span>' +
+            '<span class="status-chip ' + chipCls + '">' + escapeHtml(res.statusLabel) + '</span>' +
+          '</div>' +
+          '<div style="font-size:11.5px; color:var(--muted);">Caption XML: <strong>' + escapeHtml(res.caption) + '</strong>' +
+            (res.captionAlert ? ' <span style="color:#8d5800;font-weight:700;">(' + escapeHtml(res.captionAlert.message) + ')</span>' : '') +
+          '</div>' +
+          '<table class="card-compare-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th>Campo</th>' +
+                '<th>Documentação Miro</th>' +
+                '<th>Código Fonte XML</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' + linhasHtml + '</tbody>' +
+          '</table>' +
+        '</div>';
       }).join('');
 
       tabelasContainer.appendChild(outputDiv);
@@ -2753,7 +3152,7 @@ Timestamp: [Time_Stamp]"></textarea>
 
     function selecionarFiltroStatus(novoStatus) {
       statusFilterAtivo = novoStatus;
-      document.querySelectorAll('.status-pill').forEach(btn => {
+      document.querySelectorAll('.status-pill').forEach(function (btn) {
         btn.classList.toggle('active', btn.dataset.status === novoStatus);
       });
       aplicarFiltros();
@@ -2767,10 +3166,10 @@ Timestamp: [Time_Stamp]"></textarea>
       const linhas = tabela.querySelectorAll('tbody tr');
       let visiveis = 0;
 
-      linhas.forEach((tr, idx) => {
+      linhas.forEach(function (tr, idx) {
         const res = resultadosAtuais[idx];
         const textoLinha = tr.textContent.toLowerCase();
-        const atendeTexto = termos.length === 0 || termos.every(t => textoLinha.includes(t));
+        const atendeTexto = termos.length === 0 || termos.every(function (t) { return textoLinha.includes(t); });
 
         let atendeStatus = true;
         if (statusFilterAtivo === 'issues')      atendeStatus = (res.rowStatus === 'error' || res.rowStatus === 'warning');
@@ -2782,13 +3181,13 @@ Timestamp: [Time_Stamp]"></textarea>
         const mostrar = atendeTexto && atendeStatus;
         tr.classList.toggle('linha-oculta', !mostrar);
 
-        const card = document.querySelector(`#output .card[data-card-index="${idx}"]`);
+        const card = document.querySelector('#output .card[data-card-index="' + idx + '"]');
         if (card) card.classList.toggle('linha-oculta', !mostrar);
 
         if (mostrar) visiveis++;
       });
 
-      contadorBadge.textContent = `Visíveis: ${visiveis} / Total: ${resultadosAtuais.length}`;
+      contadorBadge.textContent = 'Visíveis: ' + visiveis + ' / Total: ' + resultadosAtuais.length;
     }
 
     function atualizarModoVisualizacaoUI() {
@@ -2815,20 +3214,21 @@ Timestamp: [Time_Stamp]"></textarea>
         xmlCarregado = parseXmlCodigoFonte(texto, file.name);
 
         const pill = document.getElementById('xmlStatusPill');
-        pill.textContent = `✓ ${file.name}`;
+        pill.textContent = '✓ ' + file.name;
         pill.classList.add('loaded');
 
-        document.getElementById('xmlMetaName').textContent = `${xmlCarregado.scriptName} (${file.name})`;
+        document.getElementById('xmlMetaName').textContent = xmlCarregado.scriptName + ' (' + file.name + ')';
         document.getElementById('xmlMetaPath').textContent = xmlCarregado.implPath;
-        document.getElementById('xmlMetaActions').textContent = `${xmlCarregado.totalActions} ação(ões)`;
-        document.getElementById('xmlMetaTags').textContent = `${xmlCarregado.tags.length} ponto(s) + ${xmlCarregado.auxActions.length} auxiliar(es)`;
+        document.getElementById('xmlMetaActions').textContent = xmlCarregado.totalActions + ' ação(ões)';
+        document.getElementById('xmlMetaTags').textContent = xmlCarregado.tags.length + ' ponto(s) + ' + xmlCarregado.auxActions.length + ' auxiliar(es)';
 
         const varsKeys = Object.keys(xmlCarregado.snippetVars);
         document.getElementById('xmlMetaSnippetVars').textContent = varsKeys.length
-          ? varsKeys.map(k => `${k} (${xmlCarregado.snippetVars[k].size}x)`).join(', ')
+          ? varsKeys.map(function (k) { return k + ' (' + xmlCarregado.snippetVars[k].size + 'x)'; }).join(', ')
           : 'Nenhuma';
 
         document.getElementById('xmlSummaryBox').classList.remove('hidden');
+        atualizarEstadoBotoesXml();
         executarValidacao();
       } catch (err) {
         alert('Erro ao ler arquivo XML: ' + err.message);
@@ -2839,7 +3239,7 @@ Timestamp: [Time_Stamp]"></textarea>
       if (!file) return;
       const titleEl = document.getElementById('pdfDropTitle');
       const subEl   = document.getElementById('pdfDropSub');
-      titleEl.textContent = `⏳ Lendo PDF: ${file.name}...`;
+      titleEl.textContent = '⏳ Lendo PDF: ' + file.name + '...';
       subEl.textContent   = 'Extraindo pontos de tagueamento das páginas...';
 
       try {
@@ -2847,8 +3247,8 @@ Timestamp: [Time_Stamp]"></textarea>
         inputText.value = textoExtraido;
         const blocos = extrairBlocosMiro(textoExtraido);
 
-        titleEl.textContent = `✓ PDF carregado: ${file.name}`;
-        subEl.textContent   = `${blocos.length} ponto(s) estruturado(s) extraído(s) para validação`;
+        titleEl.textContent = '✓ PDF carregado: ' + file.name;
+        subEl.textContent   = blocos.length + ' ponto(s) estruturado(s) extraído(s) para validação';
         executarValidacao();
       } catch (err) {
         titleEl.textContent = 'Subir PDF do Frame / Menu (opcional)';
@@ -2858,26 +3258,26 @@ Timestamp: [Time_Stamp]"></textarea>
     }
 
     function configurarDropzone(dropzoneEl, fileInputEl, onFile) {
-      dropzoneEl.addEventListener('click', () => fileInputEl.click());
-      dropzoneEl.addEventListener('keydown', e => {
+      dropzoneEl.addEventListener('click', function () { fileInputEl.click(); });
+      dropzoneEl.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           fileInputEl.click();
         }
       });
-      dropzoneEl.addEventListener('dragover', e => {
+      dropzoneEl.addEventListener('dragover', function (e) {
         e.preventDefault();
         dropzoneEl.classList.add('dragover');
       });
-      dropzoneEl.addEventListener('dragleave', () => dropzoneEl.classList.remove('dragover'));
-      dropzoneEl.addEventListener('drop', e => {
+      dropzoneEl.addEventListener('dragleave', function () { dropzoneEl.classList.remove('dragover'); });
+      dropzoneEl.addEventListener('drop', function (e) {
         e.preventDefault();
         dropzoneEl.classList.remove('dragover');
         if (e.dataTransfer.files && e.dataTransfer.files[0]) {
           onFile(e.dataTransfer.files[0]);
         }
       });
-      fileInputEl.addEventListener('change', () => {
+      fileInputEl.addEventListener('change', function () {
         if (fileInputEl.files && fileInputEl.files[0]) {
           onFile(fileInputEl.files[0]);
         }
@@ -2887,45 +3287,73 @@ Timestamp: [Time_Stamp]"></textarea>
     configurarDropzone(xmlDropzone, xmlFileInput, carregarArquivoXml);
     configurarDropzone(pdfDropzone, pdfFileInput, carregarArquivoPdf);
 
-    // Regras & Overrides listeners
     function atualizarBadgeRegras() {
       const todos = document.querySelectorAll('.val-checkbox');
-      const marcados = Array.from(todos).filter(c => c.checked).length;
-      document.getElementById('activeValidatorsBadge').textContent = `${marcados} de ${todos.length} ativos`;
+      const marcados = Array.from(todos).filter(function (c) { return c.checked; }).length;
+      document.getElementById('activeValidatorsBadge').textContent = marcados + ' de ' + todos.length + ' ativos';
     }
 
-    document.querySelectorAll('.val-checkbox').forEach(chk => {
-      chk.addEventListener('change', () => {
+    document.querySelectorAll('.val-checkbox').forEach(function (chk) {
+      chk.addEventListener('change', function () {
         atualizarBadgeRegras();
         executarValidacao();
       });
     });
 
-    document.getElementById('btnMarcarTodosVal').addEventListener('click', () => {
-      document.querySelectorAll('.val-checkbox').forEach(c => c.checked = true);
+    document.getElementById('btnMarcarTodosVal').addEventListener('click', function () {
+      document.querySelectorAll('.val-checkbox').forEach(function (c) { c.checked = true; });
       atualizarBadgeRegras();
       executarValidacao();
     });
 
-    document.getElementById('btnDesmarcarTodosVal').addEventListener('click', () => {
-      document.querySelectorAll('.val-checkbox').forEach(c => c.checked = false);
+    document.getElementById('btnDesmarcarTodosVal').addEventListener('click', function () {
+      document.querySelectorAll('.val-checkbox').forEach(function (c) { c.checked = false; });
       atualizarBadgeRegras();
       executarValidacao();
     });
 
-    document.querySelectorAll('#overridesDropdown input').forEach(inp => {
+    document.querySelectorAll('#overridesDropdown input').forEach(function (inp) {
       inp.addEventListener('input', executarValidacao);
     });
 
     let timerInput = null;
-    inputText.addEventListener('input', () => {
+    inputText.addEventListener('input', function () {
       clearTimeout(timerInput);
       timerInput = setTimeout(executarValidacao, 400);
     });
 
     document.getElementById('btnValidar').addEventListener('click', executarValidacao);
 
-    document.getElementById('btnLimpar').addEventListener('click', () => {
+    function exportarXmlAtualizado() {
+      if (!xmlCarregado || !xmlCarregado.rawXmlText) {
+        alert('Carregue um arquivo .XML antes de exportar.');
+        return;
+      }
+
+      const novoScript = obterScriptMarcaPontoConfigurado();
+      try {
+        const resXml = gerarXmlAtualizadoComNovoScript(xmlCarregado.rawXmlText, novoScript);
+        const blob = new Blob([resXml.xmlContent], { type: 'application/xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const baseName = (xmlCarregado.fileName || 'script_atualizado.xml').replace(/\.xml$/i, '');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = baseName + '_tagueamento.xml';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+
+        alert('XML exportado com sucesso!\nNovo caminho aplicado em ' + resXml.count + ' SP(s)/ação(ões):\n' + novoScript);
+      } catch (err) {
+        alert('Erro ao exportar XML: ' + err.message);
+      }
+    }
+
+    if (btnExportarXmlTopo) btnExportarXmlTopo.addEventListener('click', exportarXmlAtualizado);
+    if (btnExportarXml) btnExportarXml.addEventListener('click', exportarXmlAtualizado);
+
+    document.getElementById('btnLimpar').addEventListener('click', function () {
       xmlCarregado = null;
       xmlFileInput.value = '';
       pdfFileInput.value = '';
@@ -2943,27 +3371,29 @@ Timestamp: [Time_Stamp]"></textarea>
       document.getElementById('pdfDropTitle').textContent = 'Subir PDF do Frame / Menu (opcional)';
       document.getElementById('pdfDropSub').textContent = 'Clique ou arraste o .PDF exportado do Miro para extrair os pontos automaticamente';
 
-      document.querySelectorAll('#overridesDropdown input').forEach(i => i.value = '');
+      document.querySelectorAll('#overridesDropdown input').forEach(function (i) { i.value = ''; });
       lerOverrides();
+      atualizarEstadoBotoesXml();
 
       dashboardKpiGrid.innerHTML = '';
       dashboardKpiGrid.classList.add('hidden');
+      captionChecklistContainer.innerHTML = '';
       alertasContainer.innerHTML = '';
       tabelasContainer.innerHTML = '';
       stickyBar.classList.add('hidden');
     });
 
     filtroInput.addEventListener('input', aplicarFiltros);
-    document.querySelectorAll('.status-pill').forEach(btn => {
-      btn.addEventListener('click', () => selecionarFiltroStatus(btn.dataset.status));
+    document.querySelectorAll('.status-pill').forEach(function (btn) {
+      btn.addEventListener('click', function () { selecionarFiltroStatus(btn.dataset.status); });
     });
 
-    btnViewLinhas.addEventListener('click', () => {
+    btnViewLinhas.addEventListener('click', function () {
       modoVisualizacao = 'linhas';
       atualizarModoVisualizacaoUI();
     });
 
-    btnViewCaixinhas.addEventListener('click', () => {
+    btnViewCaixinhas.addEventListener('click', function () {
       modoVisualizacao = 'caixinhas';
       atualizarModoVisualizacaoUI();
     });
@@ -2973,40 +3403,46 @@ Timestamp: [Time_Stamp]"></textarea>
        ========================================================= */
     document.getElementById('btnCopiarResumo').addEventListener('click', function () {
       if (!resultadosAtuais.length) return;
+      const self = this;
       const linhas = [
-        `AUDITORIA MIRO x CÓDIGO FONTE (${xmlCarregado ? xmlCarregado.fileName : ''})`,
-        `Conformidade: ${formatarPercentual(ultimoResumoAuditoria.exatidao)} (${ultimoResumoAuditoria.totalConformes}/${ultimoResumoAuditoria.total})`,
+        'AUDITORIA MIRO x CÓDIGO FONTE (' + (xmlCarregado ? xmlCarregado.fileName : '') + ')',
+        'Conformidade: ' + formatarPercentual(ultimoResumoAuditoria.exatidao) + ' (' + ultimoResumoAuditoria.totalConformes + '/' + ultimoResumoAuditoria.total + ')',
+        'Script Marcação de Ponto (XML): ' + obterScriptMarcaPontoConfigurado(),
         '------------------------------------------------------------'
       ];
 
-      resultadosAtuais.forEach((r, idx) => {
+      resultadosAtuais.forEach(function (r, idx) {
         const diffs = CAMPOS
-          .filter(c => r.cellResults[c.key] && r.cellResults[c.key].status !== 'ok')
-          .map(c => `${c.nome}: Miro="${r.cellResults[c.key].miro}" vs XML="${r.cellResults[c.key].xml}" [${r.cellResults[c.key].note}]`);
+          .filter(function (c) { return r.cellResults[c.key] && r.cellResults[c.key].status !== 'ok'; })
+          .map(function (c) { return c.nome + ': Miro="' + r.cellResults[c.key].miro + '" vs XML="' + r.cellResults[c.key].xml + '" [' + r.cellResults[c.key].note + ']'; });
+
+        if (r.captionAlert) {
+          diffs.push('Caption: "' + r.captionAlert.caption + '" vs Esperado "' + r.captionAlert.expectedCaption + '" [' + r.captionAlert.message + ']');
+        }
 
         linhas.push(
-          `#${idx + 1} | Ponto ${r.ponto} | ActionID ${r.actionId} (${r.caption}) | ${r.statusLabel}` +
-          (diffs.length ? `\n   -> ${diffs.join(' ; ')}` : '')
+          '#' + (idx + 1) + ' | Ponto ' + r.ponto + ' | ActionID ' + r.actionId + ' (' + r.caption + ') | ' + r.statusLabel +
+          (diffs.length ? '\n   -> ' + diffs.join(' ; ') : '')
         );
       });
 
-      navigator.clipboard.writeText(linhas.join('\n')).then(() => {
-        const old = this.textContent;
-        this.textContent = '✓ Relatório Copiado!';
-        setTimeout(() => { this.textContent = old; }, 2000);
+      navigator.clipboard.writeText(linhas.join('\n')).then(function () {
+        const old = self.textContent;
+        self.textContent = '✓ Relatório Copiado!';
+        setTimeout(function () { self.textContent = old; }, 2000);
       });
     });
 
     document.getElementById('btnExcel').addEventListener('click', function () {
       if (!resultadosAtuais.length || !window.XLSX) return;
-      const header = ['#', 'Status', 'ActionID', 'Caption XML'].concat(
-        CAMPOS.flatMap(c => [`${c.nome} (Miro)`, `${c.nome} (XML)`, `${c.nome} (Obs)`])
+      const header = ['#', 'Status', 'ActionID', 'Caption XML', 'Alerta Caption'].concat(
+        CAMPOS.flatMap(function (c) { return [c.nome + ' (Miro)', c.nome + ' (XML)', c.nome + ' (Obs)']; })
       );
       const aoa = [header];
 
-      resultadosAtuais.forEach((r, idx) => {
-        const row = [idx + 1, r.statusLabel, r.actionId, r.caption];
-        CAMPOS.forEach(c => {
+      resultadosAtuais.forEach(function (r, idx) {
+        const row = [idx + 1, r.statusLabel, r.actionId, r.caption, r.captionAlert ? r.captionAlert.message : ''];
+        CAMPOS.forEach(function (c) {
           const cell = r.cellResults[c.key] || { miro: '', xml: '', note: '' };
           row.push(cell.miro, cell.xml, cell.note);
         });
@@ -3016,7 +3452,7 @@ Timestamp: [Time_Stamp]"></textarea>
       const ws = XLSX.utils.aoa_to_sheet(aoa);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Validacao_Miro_XML');
-      XLSX.writeFile(wb, `Auditoria_Miro_vs_XML_${Date.now()}.xlsx`);
+      XLSX.writeFile(wb, 'Auditoria_Miro_vs_XML_' + Date.now() + '.xlsx');
     });
 
     document.getElementById('btnPdfDashboard').addEventListener('click', function () {
@@ -3034,36 +3470,37 @@ Timestamp: [Time_Stamp]"></textarea>
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8.5);
       doc.text(
-        `Script XML: ${xmlCarregado ? xmlCarregado.fileName : '—'}  •  Conformidade: ${formatarPercentual(ultimoResumoAuditoria.exatidao)} (${ultimoResumoAuditoria.totalConformes}/${ultimoResumoAuditoria.total})  •  Gerado em: ${dataHora}`,
+        'Script XML: ' + (xmlCarregado ? xmlCarregado.fileName : '—') + '  •  Conformidade: ' + formatarPercentual(ultimoResumoAuditoria.exatidao) + ' (' + ultimoResumoAuditoria.totalConformes + '/' + ultimoResumoAuditoria.total + ')  •  Gerado em: ' + dataHora,
         10,
         13
       );
 
-      const head = [['#', 'Status', 'ActionID / Caption'].concat(CAMPOS.map(c => c.nome))];
+      const head = [['#', 'Status', 'ActionID / Caption'].concat(CAMPOS.map(function (c) { return c.nome; }))];
       const body = [];
       const meta = [];
 
-      resultadosAtuais.forEach((r, idx) => {
-        const row = [String(idx + 1), r.statusLabel.replace(/^[^\wÀ-ú]+\s*/, ''), `ID ${r.actionId}\n${r.caption}`];
-        const cellLevels = [null, null, null];
+      resultadosAtuais.forEach(function (r, idx) {
+        const capTxt = 'ID ' + r.actionId + '\n' + r.caption + (r.captionAlert ? '\n[Esp: ' + r.captionAlert.expectedCaption + ']' : '');
+        const row = [String(idx + 1), r.statusLabel.replace(/^[^\wÀ-ú]+\s*/, ''), capTxt];
+        const cellLevels = [null, null, r.captionAlert ? 'warning' : null];
 
-        CAMPOS.forEach(c => {
+        CAMPOS.forEach(function (c) {
           const cell = r.cellResults[c.key] || { miro: '', xml: '', status: 'ok', note: '' };
           cellLevels.push(cell.status);
           if (cell.miro === cell.xml && cell.status === 'ok') {
             row.push(cell.xml || '—');
           } else {
-            row.push(`M: ${cell.miro || '—'}\nX: ${cell.xml || '—'}${cell.note ? `\n[${cell.note}]` : ''}`);
+            row.push('M: ' + (cell.miro || '—') + '\nX: ' + (cell.xml || '—') + (cell.note ? '\n[' + cell.note + ']' : ''));
           }
         });
 
         body.push(row);
-        meta.push({ rowStatus: r.rowStatus, cellLevels });
+        meta.push({ rowStatus: r.rowStatus, cellLevels: cellLevels });
       });
 
       doc.autoTable({
-        head,
-        body,
+        head: head,
+        body: body,
         startY: 20,
         margin: { left: 5, right: 5, bottom: 10 },
         styles: {
@@ -3115,9 +3552,12 @@ Timestamp: [Time_Stamp]"></textarea>
         }
       });
 
-      doc.save(`Auditoria_Miro_vs_XML_${Date.now()}.pdf`);
+      doc.save('Auditoria_Miro_vs_XML_' + Date.now() + '.pdf');
     });
+
+    lerOverrides();
+    atualizarEstadoBotoesXml();
   });
   </script>
 </body>
-</html>Deveria ser vazio
+</html>
